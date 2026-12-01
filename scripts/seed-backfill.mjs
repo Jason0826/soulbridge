@@ -1,3 +1,9 @@
+// @tool name: sb-seed-backfill
+// @tool desc: 把原始对话按当前抽取器重新排队抽取
+// @tool when: reset-derived 清空派生数据之后
+// @tool cmd: node scripts/seed-backfill.mjs --limit 120 --dry-run
+// @tool kind: data
+
 /**
  * Re-extract the raw conversation with the current extractor.
  *

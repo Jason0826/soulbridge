@@ -1,3 +1,9 @@
+// @tool name: sb-reindex-lines
+// @tool desc: 手工修目录行：人工判过的新行按 delete+insert 覆盖旧行
+// @tool when: 分类器写歪了索引行、裁判判 ✗ 之后
+// @tool cmd: node scripts/reindex-lines.mjs --file <json> --dry-run
+// @tool kind: data
+
 /**
  * Hand-fix catalog lines the human judge flagged (0029 §五).
  *

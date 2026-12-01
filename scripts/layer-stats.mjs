@@ -1,3 +1,9 @@
+// @tool name: sb-layer-stats
+// @tool desc: ADR 0032 两层分布：世界事实可定位、心里看法带 holder
+// @tool when: 判断抽取提示词有没有按两层模型工作时
+// @tool cmd: node scripts/layer-stats.mjs
+// @tool kind: probe
+
 /**
  * The two-layer distribution (ADR 0032), for judging whether extraction behaves.
  *

@@ -1,3 +1,9 @@
+// @tool name: sb-profile-lines
+// @tool desc: 列出每条生效的 profile 行、它背后的来源条数与形状
+// @tool when: 判断某行是一个判断还是几句焊在一起时
+// @tool cmd: node scripts/profile-lines.mjs
+// @tool kind: probe
+
 /**
  * Every active profile line, with the facts behind it and its shape.
  *

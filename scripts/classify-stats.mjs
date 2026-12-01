@@ -1,3 +1,9 @@
+// @tool name: sb-classify-stats
+// @tool desc: 看分类队列长度与 facts 的类型分布
+// @tool when: 怀疑分类队列堆积、或想知道各类型各有多少条时
+// @tool cmd: node scripts/classify-stats.mjs
+// @tool kind: probe
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';

@@ -1,3 +1,9 @@
+// @tool name: sb-rule-stats
+// @tool desc: 产出多少条规则、真正触发过几条
+// @tool when: 怀疑规则层在过度生产时
+// @tool cmd: node scripts/rule-stats.mjs
+// @tool kind: probe
+
 /**
  * How many rules did we produce, and how many ever fired?
  *

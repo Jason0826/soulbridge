@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-health-check
+// @tool desc: 全局体检：规模、测试、声明与实现、工作区状态四项一起查
+// @tool when: 每次改动之后、合并之前必须跑，0 FAIL 才算过
+// @tool cmd: node scripts/health-check.mjs
+// @tool kind: gate
+
 /**
  * 全局体检：每次改动之后跑一遍，看整体有没有散落。
  *

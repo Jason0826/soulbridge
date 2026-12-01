@@ -1,3 +1,9 @@
+// @tool name: sb-migrate-v9-edit
+// @tool desc: 一次性源码补丁：给 sqlite.ts 加 schema v9 与 at_precision（已应用）
+// @tool when: 只在考古那次 v9 迁移时看，别再对现库跑
+// @tool cmd: node scripts/migrate-v9-edit.mjs
+// @tool kind: hist
+
 import { readFileSync, writeFileSync } from 'node:fs';
 const path = 'packages/core/src/sqlite.ts';
 let text = readFileSync(path, 'utf8');

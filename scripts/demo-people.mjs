@@ -1,3 +1,9 @@
+// @tool name: sb-demo-people
+// @tool desc: 演示主线：一个人、一件事、一个缺口，再按「关于她」取数
+// @tool when: 给人演示核心概念、或在空库上快速看数据形状时
+// @tool cmd: node scripts/demo-people.mjs
+// @tool kind: dev
+
 /**
  * 主线演示：一个人、一件事、一个缺口，然后按"关于她"取数。
  * 用法：node --experimental-strip-types scripts/demo-people.mjs [db-path]

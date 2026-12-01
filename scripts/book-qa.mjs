@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-book-qa
+// @tool desc: 读书实验检索侧：按生产检索阶梯答题，答案与候选池一起落盘
+// @tool when: 重跑 2026-11 读书实验的问答侧时
+// @tool cmd: node scripts/book-qa.mjs --soul book-ahq
+// @tool kind: hist
+
 /**
  * 读书实验 · 检索侧问答（brief 0015 §9 第 5 步的脚本半场）。
  *

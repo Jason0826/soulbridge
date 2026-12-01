@@ -1,3 +1,9 @@
+// @tool name: sb-check-anchors
+// @tool desc: 打印注入的锚点与取舍，看重要性阈值实际取了哪几条
+// @tool when: 怀疑注入的记忆不对、或调完阈值要看结果时
+// @tool cmd: node scripts/check-anchors.ts
+// @tool kind: probe
+
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { openSqlite } from '../packages/core/src/sqlite.ts';

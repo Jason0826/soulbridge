@@ -1,3 +1,9 @@
+// @tool name: sb-latency
+// @tool desc: 从插件日志统计模型调用耗时，用来定超时而不是靠感觉
+// @tool when: 要改适配器超时、或怀疑模型变慢时
+// @tool cmd: node scripts/latency.mjs --days 7
+// @tool kind: probe
+
 /**
  * Model call latency, measured from the plugin log.
  *

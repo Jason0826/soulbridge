@@ -1,3 +1,9 @@
+// @tool name: sb-debug-latestabout
+// @tool desc: 调试 latestAbout：把 bm25、时间衰减、复述次数各分项打出来
+// @tool when: 排序结果看着不对、要把分数拆开看时
+// @tool cmd: node scripts/debug-latestabout.ts
+// @tool kind: hist
+
 import { openSqlite } from '../packages/core/src/sqlite.ts';
 import { Soul } from '../packages/core/src/index.ts';
 import { bm25, buildCorpusStats, tokenize } from '../packages/core/src/scoring.ts';

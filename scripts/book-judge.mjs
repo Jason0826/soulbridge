@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-book-judge
+// @tool desc: 读书实验裁判：换一个模型判答题对错与可追溯性，出评分报告
+// @tool when: 重跑读书实验、需要一份不含自评的判分时
+// @tool cmd: node scripts/book-judge.mjs
+// @tool kind: hist
+
 /**
  * 读书实验 · 独立裁判（0015 §8：自评不算 —— 答题 deepseek-chat，裁判 deepseek-reasoner）。
  *

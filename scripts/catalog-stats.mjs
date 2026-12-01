@@ -1,3 +1,9 @@
+// @tool name: sb-catalog-stats
+// @tool desc: 0029 阶段一读数：目录上线后模型有没有真的调用召回、样本够不够人判
+// @tool when: 过几天验收「常驻目录有没有让人想查」时
+// @tool cmd: node scripts/catalog-stats.mjs
+// @tool kind: probe
+
 /**
  * Did the always-on catalog give the model a reason to ask? (0029 stage 1)
  *

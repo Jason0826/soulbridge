@@ -1,3 +1,9 @@
+// @tool name: sb-entity-cleanup-report
+// @tool desc: 列出可疑实体（超长名、含停用词）与提及次数，写成报告
+// @tool when: 怀疑实体抽歪了、要人工挑该合并或该删的条目时
+// @tool cmd: node scripts/entity-cleanup-report.mjs
+// @tool kind: probe
+
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { homedir } from 'node:os';

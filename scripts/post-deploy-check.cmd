@@ -1,4 +1,10 @@
 @echo off
+REM @tool name: sb-post-deploy-check
+REM @tool desc: Run new core on live DB after deploy; save the result
+REM @tool when: After every deploy, before the morning check reads it
+REM @tool cmd: scripts\post-deploy-check.cmd
+REM @tool kind: ops
+
 rem Runs after a deploy: opens the live database through the new core, which also applies
 rem any pending schema migration, and writes the result where the morning check can read it.
 rem cd to the repo root this script sits in ("%~dp0" is scripts\, so ".." is the root).

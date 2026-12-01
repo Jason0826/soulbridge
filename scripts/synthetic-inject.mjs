@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-synthetic-inject
+// @tool desc: 合成注入实验：把写侧验证过的行整体复制进生产库
+// @tool when: 要重跑读侧送达实验时
+// @tool cmd: node scripts/synthetic-inject.mjs
+// @tool kind: data
+
 /**
  * 合成注入实验 · 读侧窗口写入（truth §5）。
  *

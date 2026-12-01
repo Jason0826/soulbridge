@@ -1,3 +1,9 @@
+// @tool name: sb-verify-boundary
+// @tool desc: ADR 0027 三项离线验证：排序、聚合保真、原料命中率
+// @tool when: 改召回边界或与 importance 相关的逻辑时
+// @tool cmd: node scripts/verify-boundary.mjs <db-path>
+// @tool kind: verify
+
 /**
  * ADR 0027 的三项验证（离线、确定性）。
  *

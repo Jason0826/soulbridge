@@ -1,3 +1,9 @@
+// @tool name: sb-profile-coverage
+// @tool desc: 画像覆盖了哪些维度、每行能不能追到来源
+// @tool when: 怀疑画像像星座描述（有行无源）时
+// @tool cmd: node scripts/profile-coverage.mjs
+// @tool kind: probe
+
 /**
  * Does the profile cover the dimensions, and can every line be traced to something?
  *

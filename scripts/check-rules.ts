@@ -1,3 +1,9 @@
+// @tool name: sb-check-rules
+// @tool desc: ADR 0033 验收：规则只在情形适用时才注入，不命中就什么都不发
+// @tool when: 改完规则匹配或提示词后，验「没有匹配就不注入」
+// @tool cmd: node scripts/check-rules.ts
+// @tool kind: verify
+
 /**
  * Does a rule fire only when its situation applies? (ADR 0033 acceptance #2)
  *

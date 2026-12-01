@@ -1,3 +1,9 @@
+// @tool name: sb-verify-installed
+// @tool desc: 对装上去的产物做六项断言，不看源码树
+// @tool when: 每次部署之后，确认装对的是新版本
+// @tool cmd: node scripts/verify-installed.mjs
+// @tool kind: verify
+
 /**
  * Assert against the INSTALLED artifacts, not the source tree.
  *

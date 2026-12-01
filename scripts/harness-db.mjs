@@ -1,3 +1,8 @@
+// @tool name: sb-harness-db
+// @tool desc: 实验库路径的唯一声明：解析 harness.db 并拒绝写生产库
+// @tool when: 给实验脚本接库路径时（被 book-feed / book-qa 引用）
+// @tool kind: other
+
 /**
  * 测试库与生产库的边界 —— 一条规则配一个检查。
  *

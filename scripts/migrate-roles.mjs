@@ -1,3 +1,9 @@
+// @tool name: sb-migrate-roles
+// @tool desc: 给每条事实补 role，并把旧 status 迁到四态词表
+// @tool when: 重建库时那一步不可逆的数据迁移
+// @tool cmd: node scripts/migrate-roles.mjs
+// @tool kind: data
+
 /**
  * Give every fact a `role` and move `status` to the four-state vocabulary.
  *

@@ -1,3 +1,9 @@
+// @tool name: sb-demo-extract
+// @tool desc: 演示：一句话 → 草稿 → 闸门 → 入库
+// @tool when: 给人介绍抽取链路、或验证改动后链路还通时
+// @tool cmd: node scripts/demo-extract.mjs
+// @tool kind: dev
+
 /**
  * 抽取演示：一句话 → 草案 → 闸门 → 库。
  * 用法：node --experimental-strip-types scripts/demo-extract.mjs

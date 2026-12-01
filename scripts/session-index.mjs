@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-session-index
+// @tool desc: 按真实库列出会话索引，并显示新会话会继承什么
+// @tool when: 查某次对话聊了什么、或验交接内容时
+// @tool cmd: node scripts/session-index.mjs
+// @tool kind: probe
+
 /**
  * Session index and handoff, read from the real database (briefs/0011).
  *

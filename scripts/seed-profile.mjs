@@ -1,3 +1,9 @@
+// @tool name: sb-seed-profile
+// @tool desc: 把关于人的判断排队等合并，排除已经派生的行
+// @tool when: 画像行太多、要做一次维度内合并时
+// @tool cmd: node scripts/seed-profile.mjs --dry-run
+// @tool kind: data
+
 /**
  * Queue the judgments about the person for merging (ADR 0033).
  *

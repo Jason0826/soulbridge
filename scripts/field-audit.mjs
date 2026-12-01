@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-field-audit
+// @tool desc: 字段审计：每个字段声明了没、写了没、读了没、真机上有没有分布
+// @tool when: 接手或改模型字段前，先看哪些字段只是「类型里有」
+// @tool cmd: node scripts/field-audit.mjs
+// @tool kind: probe
+
 /**
  * 字段审计：看每个字段"声明了没有、写了没有、读了没有、真机上有没有分布"。
  *

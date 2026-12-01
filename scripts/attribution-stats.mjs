@@ -1,3 +1,9 @@
+// @tool name: sb-attribution-stats
+// @tool desc: ADR 0034 验收：话题归因是否成形，给出 PASS/FAIL 数字
+// @tool when: 改完「续上一条线」的默认策略后，判断归并有没有变好
+// @tool cmd: node scripts/attribution-stats.mjs
+// @tool kind: verify
+
 /**
  * Is attribution forming chapters? (ADR 0034 acceptance)
  *

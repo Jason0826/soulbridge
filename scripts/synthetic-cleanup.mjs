@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-synthetic-cleanup
+// @tool desc: 合成注入实验收尾：按 ids 清单精确删，三条断言全过才收窗口
+// @tool when: 合成注入实验做完、要清生产库窗口时
+// @tool cmd: node scripts/synthetic-cleanup.mjs
+// @tool kind: data
+
 /**
  * 合成注入实验 · 窗口清理（truth §7，三条断言全过才收窗口）。
  *

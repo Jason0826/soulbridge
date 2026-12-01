@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-check-steering-sync
+// @tool desc: 跨仓库比对 steering 模板与各项目 AGENTS.md 的规则编号
+// @tool when: 改完工作区通用原则、要确认各仓副本没落后时
+// @tool cmd: node scripts/check-steering-sync.mjs
+// @tool kind: gate
+
 /**
  * 跨仓库 steering 同步检查：模板（本仓库 docs/steering-project-principles.md）与各项目
  * AGENTS.md 副本的规则编号必须一致。

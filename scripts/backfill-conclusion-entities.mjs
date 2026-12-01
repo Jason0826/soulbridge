@@ -1,3 +1,9 @@
+// @tool name: sb-backfill-conclusion-entities
+// @tool desc: 给 0.0.57 之前写下的旧结论回填「关于」实体槽
+// @tool when: 旧结论按实体召回找不到时，一次性补槽
+// @tool cmd: node scripts/backfill-conclusion-entities.mjs --dry-run
+// @tool kind: data
+
 /**
  * Backfill `关于` (entity) slots onto conclusions written before 0.0.57.
  *

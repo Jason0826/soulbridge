@@ -1,3 +1,9 @@
+// @tool name: sb-review-probes
+// @tool desc: 复现代码评审里抓到的老 bug，红了说明 bug 回来了
+// @tool when: 改过检索、抽取或画像闸门之后
+// @tool cmd: node scripts/review-probes.mjs
+// @tool kind: verify
+
 /**
  * Code-review probes: the claims in docs/audit/2026-11-02-code-review.md that were
  * reproduced on the real code. Run after touching retrieval, extraction or the

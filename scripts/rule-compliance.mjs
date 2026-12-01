@@ -1,3 +1,9 @@
+// @tool name: sb-rule-compliance
+// @tool desc: 规则注入后用户是否又纠正：用重复纠正当违反的代理指标
+// @tool when: 怀疑规则被忽略、或想对比规则改动效果时
+// @tool cmd: node scripts/rule-compliance.mjs
+// @tool kind: probe
+
 /**
  * Rule compliance: after a rule fired, did the user have to correct the reply again?
  *

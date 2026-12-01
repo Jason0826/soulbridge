@@ -1,3 +1,9 @@
+// @tool name: sb-people-stats
+// @tool desc: 看每个人除了名字与关系还存了多少东西（人物层厚度）
+// @tool when: 验「她最近怎么样」那类人物问题有没有材料时
+// @tool cmd: node scripts/people-stats.mjs
+// @tool kind: probe
+
 /**
  * Who do we know, and how thick is what we know about them?
  *

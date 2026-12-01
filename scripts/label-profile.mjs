@@ -1,3 +1,9 @@
+// @tool name: sb-label-profile
+// @tool desc: 给维度出现之前写下的 profile 行补维度标签（2026-11-02 一次性）
+// @tool when: 只在重放那次标签回填时用
+// @tool cmd: node scripts/label-profile.mjs --dry-run
+// @tool kind: data
+
 /**
  * Label the profile lines written before dimensions existed (one-off, 2026-11-02).
  *

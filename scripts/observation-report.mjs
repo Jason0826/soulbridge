@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-observation-report
+// @tool desc: S1 观察报告：从日志与库出代理指标和可抽查样本，只读
+// @tool when: 攒了几天数据、要做 S1 人判前的读数时
+// @tool cmd: node scripts/observation-report.mjs --days 7
+// @tool kind: probe
+
 /**
  * S1 观察报告：把"每天攒一点感觉"变成"跑一条命令"。
  *

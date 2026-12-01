@@ -1,3 +1,9 @@
+// @tool name: sb-quality
+// @tool desc: ADR 0031 各模型环节的质量比率，含人判抽样
+// @tool when: 判断提示词改动有没有把某个环节做差时
+// @tool cmd: node scripts/quality.mjs --days 30
+// @tool kind: probe
+
 /**
  * Quality ratios for every model-driven stage (ADR 0031).
  *

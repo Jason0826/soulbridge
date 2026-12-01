@@ -1,3 +1,9 @@
+// @tool name: sb-recall-stats
+// @tool desc: 按类型统计平均与最大的 recall_count
+// @tool when: 想知道哪些类型的记忆被反复用到时
+// @tool cmd: node scripts/recall-stats.mjs
+// @tool kind: probe
+
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { homedir } from 'node:os';

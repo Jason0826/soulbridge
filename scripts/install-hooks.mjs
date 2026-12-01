@@ -1,3 +1,9 @@
+// @tool name: sb-install-hooks
+// @tool desc: 给仓库装上提交钩子（core.hooksPath），并打印真实生效的路径
+// @tool when: 新克隆仓库、或怀疑提交钩子没生效时
+// @tool cmd: node scripts/install-hooks.mjs
+// @tool kind: dev
+
 /**
  * Turn the artifact check into a commit gate for every repo we work in.
  *

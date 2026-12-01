@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-poc-distill
+// @tool desc: POC：模型蒸馏与规则抽取在同一批样本上的准确/召回对照
+// @tool when: 只在回看 2026-10 那次 POC 结论时
+// @tool cmd: node scripts/poc-distill.mjs
+// @tool kind: hist
+
 /**
  * POC: LLM distillation vs rule extraction.
  *

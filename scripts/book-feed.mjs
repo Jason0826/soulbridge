@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-book-feed
+// @tool desc: 读书实验写侧：把书切段喂进 harness.db，走生产同一条抽取路径
+// @tool when: 要重跑 2026-11 读书记忆实验的写入侧时
+// @tool cmd: node scripts/book-feed.mjs --file book.txt --soul book-ahq
+// @tool kind: hist
+
 /**
  * 读书实验 · 写入侧喂料（brief 0015 §9 第 3 步）。
  *

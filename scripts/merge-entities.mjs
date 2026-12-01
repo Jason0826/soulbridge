@@ -1,3 +1,9 @@
+// @tool name: sb-merge-entities
+// @tool desc: 合并同名实体：最旧一行当本体，其余改指向后退休
+// @tool when: 召回只找到同一名字的一半事实时
+// @tool cmd: node scripts/merge-entities.mjs --dry-run
+// @tool kind: data
+
 /**
  * Merge entities that share a name.
  *

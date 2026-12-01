@@ -1,3 +1,9 @@
+// @tool name: sb-abba-check
+// @tool desc: 0017 验收：话题被打断再接回时，结论是否引用了回来的证据
+// @tool when: 改完主题线程或归并之后，判断结论有没有只读了开头
+// @tool cmd: node scripts/abba-check.mjs --topic <主题>
+// @tool kind: verify
+
 /**
  * Acceptance for 0017: does a conclusion cover where the conversation came back?
  *

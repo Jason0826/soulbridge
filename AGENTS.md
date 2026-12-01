@@ -16,6 +16,14 @@
 - high-risk: 改这些先单独说明影响面，并按全量 merge-gate 验：`packages/core/src/sqlite.ts`（表结构与迁移，写坏就是数据）· `packages/core/prompts/`（提示词，改一个字就换模型行为，改完必须 `node scripts/sync-prompts.mjs`）· `scripts/health-check.mjs` 与 `scripts/githooks/`（判据本身，见规则 45）· `docs/declarations.json`（值域单一声明）· `../dsh-plugin-soulbridge/index.js`（每轮注入与抽取调度）。
 - do-not-edit: 生成物与副本，改了会被覆盖或只是自欺：`packages/core/src/prompts.generated.ts`（由 `sync-prompts.mjs` 生成）· `dist/`（构建产物）· `scripts/budget.json`（由 `health-check.mjs --update-budget` 生成）· `docs/state-archive/`（历史，只追加不改写）· `~/.dsh/profiles/*/node_modules/soulbridge`（装上去的副本，不是源码）。
 
+## 工具契约（工作区共享，2026-12-01 起）
+
+- 新增或修改工具脚本，头部必须写 `@tool name` / `@tool desc` / `@tool when`（可选 `cmd` / `kind`），格式见 `../tool/CONTRACT.md`。
+- 写完跑 `node ../tool/generate-tool-index.mjs --write`，刷新 `docs/state.md` 的工具清单；提交前跑 `--check`。
+- 工具清单是生成块，**别手改**。
+- 一次性 / 试验脚本放工作区根 `_tmp_tool/`，用完删；不要留在 `scripts/`。
+- 跨项目通用的工具放工作区根 `tool/`。
+
 <!-- BEGIN: principles (generated) sha256=200af8a499a3642f8ccb251870666dbb8eed3fb53a27cd0f055db30663c0dd86 -->
 ## 一、动手之前
 

@@ -1,3 +1,9 @@
+// @tool name: sb-proactive-compliance
+// @tool desc: L2 触发的三个代理指标：是否转述、是否被采纳、有没有反例
+// @tool when: 验主动建议闸门有没有真的改变回复时
+// @tool cmd: node scripts/proactive-compliance.mjs
+// @tool kind: probe
+
 /**
  * Proactive compliance + outcome pairing for the L2 trigger registry (0018 §九 2).
  *

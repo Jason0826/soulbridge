@@ -1,3 +1,9 @@
+// @tool name: sb-sync-prompts
+// @tool desc: 提示词 md 生成 prompts.generated.ts，--check 查漂移
+// @tool when: 改过 packages/core/prompts/ 之后必须跑
+// @tool cmd: node scripts/sync-prompts.mjs --check
+// @tool kind: dev
+
 /**
  * Prompt text lives in markdown, not in TypeScript template literals.
  *

@@ -1,3 +1,9 @@
+// @tool name: sb-migrate-memories
+// @tool desc: 把旧 memories 行迁进 facts，走核心的幂等迁移并保留原行
+// @tool when: 库里还有 legacy memories、要退休它们时
+// @tool cmd: node scripts/migrate-memories.mjs --dry-run
+// @tool kind: data
+
 /**
  * Move the legacy `memories` rows into facts (retirements.json: memories-write).
  *

@@ -1,3 +1,9 @@
+// @tool name: sb-check-diff-artifacts
+// @tool desc: 拒绝提交替换事故的痕迹：假换行、行首残片、非 UTF-8/乱码
+// @tool when: 每次 commit 前自动跑；手工查某段 diff 时附 commit 范围
+// @tool cmd: node scripts/check-diff-artifacts.mjs
+// @tool kind: gate
+
 /**
  * Refuse to commit the damage we keep producing by hand.
  *

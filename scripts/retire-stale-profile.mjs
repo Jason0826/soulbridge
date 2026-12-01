@@ -1,3 +1,9 @@
+// @tool name: sb-retire-stale-profile
+// @tool desc: 退休过期 profile 行（焊死的、过长、二次合并变薄的）
+// @tool when: 清理 2026-11-02 那批不合规画像行时
+// @tool cmd: node scripts/retire-stale-profile.mjs --dry-run
+// @tool kind: data
+
 /**
  * Retire stale profile rows (one-off cleanup, 2026-11-02).
  *

@@ -1,3 +1,8 @@
+// @tool name: sb-book-llm
+// @tool desc: 读书实验共用的模型访问：从 DSH 凭据取 key，环境变量可覆盖
+// @tool when: 维护 book-feed / book-qa / book-judge 的模型调用时
+// @tool kind: other
+
 /**
  * Shared model access for the book-experiment scripts (feed / qa / judge).
  *

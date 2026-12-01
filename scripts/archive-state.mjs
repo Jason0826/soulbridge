@@ -1,3 +1,9 @@
+// @tool name: sb-archive-state
+// @tool desc: 把 state.md 里过期的日期条目归档到 docs/state-archive
+// @tool when: state.md 太长、想让热文档瘦下来时
+// @tool cmd: node scripts/archive-state.mjs --dry-run
+// @tool kind: ops
+
 /**
  * state.md 瘦身：把过期的日期条目、以及带日期的快照节移进 docs/state-archive/YYYY-MM.md。
  *

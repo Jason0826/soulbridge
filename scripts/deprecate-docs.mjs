@@ -1,3 +1,9 @@
+// @tool name: sb-deprecate-docs
+// @tool desc: 给被取代的设计文档加横幅与状态行，防止有人再照着实现
+// @tool when: 某份设计已被新方案取代、要在文档顶部留痕时
+// @tool cmd: node scripts/deprecate-docs.mjs
+// @tool kind: hist
+
 /**
  * Mark superseded design documents so nobody implements them again.
  *

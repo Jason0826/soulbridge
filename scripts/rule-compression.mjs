@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// @tool name: sb-rule-compression
+// @tool desc: 数一数 dispositions 有多少条、被复述过几次（先验层成本）
+// @tool when: 判断「常驻倾向层」这个方向值不值得做时
+// @tool cmd: node scripts/rule-compression.mjs
+// @tool kind: probe
+
 /**
  * What would a prior layer cost, and is there evidence for it?
  *

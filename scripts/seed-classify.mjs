@@ -1,3 +1,9 @@
+// @tool name: sb-seed-classify
+// @tool desc: 把迁进来的教训排队分成规则（带触发）与画像项
+// @tool when: 迁移完教训、要让它们变成可注入的规则时
+// @tool cmd: node scripts/seed-classify.mjs --dry-run
+// @tool kind: data
+
 /**
  * Classify the migrated lessons into rules (with a trigger) and profile items.
  *

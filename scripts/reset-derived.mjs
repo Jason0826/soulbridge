@@ -1,3 +1,9 @@
+// @tool name: sb-reset-derived
+// @tool desc: 清掉旧抽取器派生的一切，保留原始对话与轮次
+// @tool when: 旧派生数据不可修、要按轮次重新抽取时
+// @tool cmd: node scripts/reset-derived.mjs --dry-run
+// @tool kind: data
+
 /**
  * Clear everything that was derived by the old extractor, keep the raw record.
  *

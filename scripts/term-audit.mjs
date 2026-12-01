@@ -1,3 +1,9 @@
+// @tool name: sb-term-audit
+// @tool desc: 术语体检：config 里的声明值域 vs 库里实际出现的值
+// @tool when: 改值域声明前、或 health-check 报术语 WARN 时
+// @tool cmd: node scripts/term-audit.mjs
+// @tool kind: verify
+
 /**
  * 术语体检：把「声明」和「库里实际出现」摆在一起，看它们有没有分叉。
  *

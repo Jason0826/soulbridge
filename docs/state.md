@@ -247,6 +247,88 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 线索验收 | `scripts/abba-check.mjs --topic <词>` |
 | 队列文件 | `pending-extract / pending-classify / pending-profile / pending-threads.json`；段状态 `segment-state.json`（压缩标记 + seal ≤100，超限有日志） |
 
+<!-- BEGIN: tools (generated) sha256=f88d229a5c1247d161f2c3eea58c4171b81c66a7929ce31db1a54e8b25797496 -->
+## 工具清单（自动生成）
+
+> 由 `tool/generate-tool-index.mjs` 生成，**别手改**。新增 / 修改 / 移动工具后，在工作区根 `E:\git-workspace\repos` 跑：
+> `node tool/generate-tool-index.mjs --write`，再跑 `--check` 对账。
+> 契约：工具脚本头部必须有 `@tool name` / `@tool desc` / `@tool when`（可选 `@tool cmd` / `@tool kind`），见 `tool/CONTRACT.md`。
+> 临时脚本放工作区根 `_tmp_tool/`（以 `_` 开头的目录不进清单），用完即删。
+
+### 本项目工具（56）
+
+| 类别 | 工具 | 描述 | 何时用 | 命令 |
+|---|---|---|---|---|
+| 门禁 | `scripts/check-diff-artifacts.mjs` | 拒绝提交替换事故的痕迹：假换行、行首残片、非 UTF-8/乱码 | 每次 commit 前自动跑；手工查某段 diff 时附 commit 范围 | `node scripts/check-diff-artifacts.mjs` |
+| 门禁 | `scripts/check-steering-sync.mjs` | 跨仓库比对 steering 模板与各项目 AGENTS.md 的规则编号 | 改完工作区通用原则、要确认各仓副本没落后时 | `node scripts/check-steering-sync.mjs` |
+| 门禁 | `scripts/health-check.mjs` | 全局体检：规模、测试、声明与实现、工作区状态四项一起查 | 每次改动之后、合并之前必须跑，0 FAIL 才算过 | `node scripts/health-check.mjs` |
+| 验收 | `scripts/abba-check.mjs` | 0017 验收：话题被打断再接回时，结论是否引用了回来的证据 | 改完主题线程或归并之后，判断结论有没有只读了开头 | `node scripts/abba-check.mjs --topic <主题>` |
+| 验收 | `scripts/attribution-stats.mjs` | ADR 0034 验收：话题归因是否成形，给出 PASS/FAIL 数字 | 改完「续上一条线」的默认策略后，判断归并有没有变好 | `node scripts/attribution-stats.mjs` |
+| 验收 | `scripts/check-rules.ts` | ADR 0033 验收：规则只在情形适用时才注入，不命中就什么都不发 | 改完规则匹配或提示词后，验「没有匹配就不注入」 | `node scripts/check-rules.ts` |
+| 验收 | `scripts/review-probes.mjs` | 复现代码评审里抓到的老 bug，红了说明 bug 回来了 | 改过检索、抽取或画像闸门之后 | `node scripts/review-probes.mjs` |
+| 验收 | `scripts/term-audit.mjs` | 术语体检：config 里的声明值域 vs 库里实际出现的值 | 改值域声明前、或 health-check 报术语 WARN 时 | `node scripts/term-audit.mjs` |
+| 验收 | `scripts/verify-boundary.mjs` | ADR 0027 三项离线验证：排序、聚合保真、原料命中率 | 改召回边界或与 importance 相关的逻辑时 | `node scripts/verify-boundary.mjs <db-path>` |
+| 验收 | `scripts/verify-installed.mjs` | 对装上去的产物做六项断言，不看源码树 | 每次部署之后，确认装对的是新版本 | `node scripts/verify-installed.mjs` |
+| 探针 | `scripts/catalog-stats.mjs` | 0029 阶段一读数：目录上线后模型有没有真的调用召回、样本够不够人判 | 过几天验收「常驻目录有没有让人想查」时 | `node scripts/catalog-stats.mjs` |
+| 探针 | `scripts/check-anchors.ts` | 打印注入的锚点与取舍，看重要性阈值实际取了哪几条 | 怀疑注入的记忆不对、或调完阈值要看结果时 | `node scripts/check-anchors.ts` |
+| 探针 | `scripts/classify-stats.mjs` | 看分类队列长度与 facts 的类型分布 | 怀疑分类队列堆积、或想知道各类型各有多少条时 | `node scripts/classify-stats.mjs` |
+| 探针 | `scripts/entity-cleanup-report.mjs` | 列出可疑实体（超长名、含停用词）与提及次数，写成报告 | 怀疑实体抽歪了、要人工挑该合并或该删的条目时 | `node scripts/entity-cleanup-report.mjs` |
+| 探针 | `scripts/field-audit.mjs` | 字段审计：每个字段声明了没、写了没、读了没、真机上有没有分布 | 接手或改模型字段前，先看哪些字段只是「类型里有」 | `node scripts/field-audit.mjs` |
+| 探针 | `scripts/latency.mjs` | 从插件日志统计模型调用耗时，用来定超时而不是靠感觉 | 要改适配器超时、或怀疑模型变慢时 | `node scripts/latency.mjs --days 7` |
+| 探针 | `scripts/layer-stats.mjs` | ADR 0032 两层分布：世界事实可定位、心里看法带 holder | 判断抽取提示词有没有按两层模型工作时 | `node scripts/layer-stats.mjs` |
+| 探针 | `scripts/observation-report.mjs` | S1 观察报告：从日志与库出代理指标和可抽查样本，只读 | 攒了几天数据、要做 S1 人判前的读数时 | `node scripts/observation-report.mjs --days 7` |
+| 探针 | `scripts/people-stats.mjs` | 看每个人除了名字与关系还存了多少东西（人物层厚度） | 验「她最近怎么样」那类人物问题有没有材料时 | `node scripts/people-stats.mjs` |
+| 探针 | `scripts/proactive-compliance.mjs` | L2 触发的三个代理指标：是否转述、是否被采纳、有没有反例 | 验主动建议闸门有没有真的改变回复时 | `node scripts/proactive-compliance.mjs` |
+| 探针 | `scripts/profile-coverage.mjs` | 画像覆盖了哪些维度、每行能不能追到来源 | 怀疑画像像星座描述（有行无源）时 | `node scripts/profile-coverage.mjs` |
+| 探针 | `scripts/profile-lines.mjs` | 列出每条生效的 profile 行、它背后的来源条数与形状 | 判断某行是一个判断还是几句焊在一起时 | `node scripts/profile-lines.mjs` |
+| 探针 | `scripts/quality.mjs` | ADR 0031 各模型环节的质量比率，含人判抽样 | 判断提示词改动有没有把某个环节做差时 | `node scripts/quality.mjs --days 30` |
+| 探针 | `scripts/recall-stats.mjs` | 按类型统计平均与最大的 recall_count | 想知道哪些类型的记忆被反复用到时 | `node scripts/recall-stats.mjs` |
+| 探针 | `scripts/rule-compliance.mjs` | 规则注入后用户是否又纠正：用重复纠正当违反的代理指标 | 怀疑规则被忽略、或想对比规则改动效果时 | `node scripts/rule-compliance.mjs` |
+| 探针 | `scripts/rule-compression.mjs` | 数一数 dispositions 有多少条、被复述过几次（先验层成本） | 判断「常驻倾向层」这个方向值不值得做时 | `node scripts/rule-compression.mjs` |
+| 探针 | `scripts/rule-stats.mjs` | 产出多少条规则、真正触发过几条 | 怀疑规则层在过度生产时 | `node scripts/rule-stats.mjs` |
+| 探针 | `scripts/session-index.mjs` | 按真实库列出会话索引，并显示新会话会继承什么 | 查某次对话聊了什么、或验交接内容时 | `node scripts/session-index.mjs` |
+| 数据 | `scripts/backfill-conclusion-entities.mjs` | 给 0.0.57 之前写下的旧结论回填「关于」实体槽 | 旧结论按实体召回找不到时，一次性补槽 | `node scripts/backfill-conclusion-entities.mjs --dry-run` |
+| 数据 | `scripts/label-profile.mjs` | 给维度出现之前写下的 profile 行补维度标签（2026-11-02 一次性） | 只在重放那次标签回填时用 | `node scripts/label-profile.mjs --dry-run` |
+| 数据 | `scripts/merge-entities.mjs` | 合并同名实体：最旧一行当本体，其余改指向后退休 | 召回只找到同一名字的一半事实时 | `node scripts/merge-entities.mjs --dry-run` |
+| 数据 | `scripts/migrate-memories.mjs` | 把旧 memories 行迁进 facts，走核心的幂等迁移并保留原行 | 库里还有 legacy memories、要退休它们时 | `node scripts/migrate-memories.mjs --dry-run` |
+| 数据 | `scripts/migrate-roles.mjs` | 给每条事实补 role，并把旧 status 迁到四态词表 | 重建库时那一步不可逆的数据迁移 | `node scripts/migrate-roles.mjs` |
+| 数据 | `scripts/reindex-lines.mjs` | 手工修目录行：人工判过的新行按 delete+insert 覆盖旧行 | 分类器写歪了索引行、裁判判 ✗ 之后 | `node scripts/reindex-lines.mjs --file <json> --dry-run` |
+| 数据 | `scripts/reset-derived.mjs` | 清掉旧抽取器派生的一切，保留原始对话与轮次 | 旧派生数据不可修、要按轮次重新抽取时 | `node scripts/reset-derived.mjs --dry-run` |
+| 数据 | `scripts/retire-stale-profile.mjs` | 退休过期 profile 行（焊死的、过长、二次合并变薄的） | 清理 2026-11-02 那批不合规画像行时 | `node scripts/retire-stale-profile.mjs --dry-run` |
+| 数据 | `scripts/seed-backfill.mjs` | 把原始对话按当前抽取器重新排队抽取 | reset-derived 清空派生数据之后 | `node scripts/seed-backfill.mjs --limit 120 --dry-run` |
+| 数据 | `scripts/seed-classify.mjs` | 把迁进来的教训排队分成规则（带触发）与画像项 | 迁移完教训、要让它们变成可注入的规则时 | `node scripts/seed-classify.mjs --dry-run` |
+| 数据 | `scripts/seed-profile.mjs` | 把关于人的判断排队等合并，排除已经派生的行 | 画像行太多、要做一次维度内合并时 | `node scripts/seed-profile.mjs --dry-run` |
+| 数据 | `scripts/synthetic-cleanup.mjs` | 合成注入实验收尾：按 ids 清单精确删，三条断言全过才收窗口 | 合成注入实验做完、要清生产库窗口时 | `node scripts/synthetic-cleanup.mjs` |
+| 数据 | `scripts/synthetic-inject.mjs` | 合成注入实验：把写侧验证过的行整体复制进生产库 | 要重跑读侧送达实验时 | `node scripts/synthetic-inject.mjs` |
+| 开发 | `scripts/demo-extract.mjs` | 演示：一句话 → 草稿 → 闸门 → 入库 | 给人介绍抽取链路、或验证改动后链路还通时 | `node scripts/demo-extract.mjs` |
+| 开发 | `scripts/demo-people.mjs` | 演示主线：一个人、一件事、一个缺口，再按「关于她」取数 | 给人演示核心概念、或在空库上快速看数据形状时 | `node scripts/demo-people.mjs` |
+| 开发 | `scripts/install-hooks.mjs` | 给仓库装上提交钩子（core.hooksPath），并打印真实生效的路径 | 新克隆仓库、或怀疑提交钩子没生效时 | `node scripts/install-hooks.mjs` |
+| 开发 | `scripts/sync-prompts.mjs` | 提示词 md 生成 prompts.generated.ts，--check 查漂移 | 改过 packages/core/prompts/ 之后必须跑 | `node scripts/sync-prompts.mjs --check` |
+| 运维 | `scripts/archive-state.mjs` | 把 state.md 里过期的日期条目归档到 docs/state-archive | state.md 太长、想让热文档瘦下来时 | `node scripts/archive-state.mjs --dry-run` |
+| 运维 | `scripts/post-deploy-check.cmd` | Run new core on live DB after deploy; save the result | After every deploy, before the morning check reads it | `scripts\post-deploy-check.cmd` |
+| 历史 | `scripts/book-feed.mjs` | 读书实验写侧：把书切段喂进 harness.db，走生产同一条抽取路径 | 要重跑 2026-11 读书记忆实验的写入侧时 | `node scripts/book-feed.mjs --file book.txt --soul book-ahq` |
+| 历史 | `scripts/book-judge.mjs` | 读书实验裁判：换一个模型判答题对错与可追溯性，出评分报告 | 重跑读书实验、需要一份不含自评的判分时 | `node scripts/book-judge.mjs` |
+| 历史 | `scripts/book-qa.mjs` | 读书实验检索侧：按生产检索阶梯答题，答案与候选池一起落盘 | 重跑 2026-11 读书实验的问答侧时 | `node scripts/book-qa.mjs --soul book-ahq` |
+| 历史 | `scripts/debug-latestabout.ts` | 调试 latestAbout：把 bm25、时间衰减、复述次数各分项打出来 | 排序结果看着不对、要把分数拆开看时 | `node scripts/debug-latestabout.ts` |
+| 历史 | `scripts/deprecate-docs.mjs` | 给被取代的设计文档加横幅与状态行，防止有人再照着实现 | 某份设计已被新方案取代、要在文档顶部留痕时 | `node scripts/deprecate-docs.mjs` |
+| 历史 | `scripts/migrate-v9-edit.mjs` | 一次性源码补丁：给 sqlite.ts 加 schema v9 与 at_precision（已应用） | 只在考古那次 v9 迁移时看，别再对现库跑 | `node scripts/migrate-v9-edit.mjs` |
+| 历史 | `scripts/poc-distill.mjs` | POC：模型蒸馏与规则抽取在同一批样本上的准确/召回对照 | 只在回看 2026-10 那次 POC 结论时 | `node scripts/poc-distill.mjs` |
+| 其他 | `scripts/book-llm.mjs` | 读书实验共用的模型访问：从 DSH 凭据取 key，环境变量可覆盖 | 维护 book-feed / book-qa / book-judge 的模型调用时 | — |
+| 其他 | `scripts/harness-db.mjs` | 实验库路径的唯一声明：解析 harness.db 并拒绝写生产库 | 给实验脚本接库路径时（被 book-feed / book-qa 引用） | — |
+
+### 共享工具（工作区根 `tool/`，5）
+
+> 共享工具在工作区根运行；相对本项目路径是 `../tool/`。
+
+| 类别 | 工具 | 描述 | 何时用 | 命令 |
+|---|---|---|---|---|
+| 门禁 | `../tool/check-encodings.ps1` | Fail when a tracked text file starts with a UTF-8 BOM | Before commit, or after a Windows tool wrote files | `powershell -File tool\check-encodings.ps1 -Root <repo>` |
+| 探针 | `../tool/capture-window.ps1` | Capture a process main window to PNG | UI evidence capture on Windows | `powershell -File tool\capture-window.ps1 -OutFile x.png -ProcessName koi_ui` |
+| 开发 | `../tool/stage-hunks.py` | 只暂存一个文件里指定的几个 hunk | 想把一个文件的改动拆进多个提交 | `python tool/stage-hunks.py <path> 1 3` |
+| 开发 | `../tool/generate-tool-index.mjs` | 扫描带 @tool 契约的工具脚本，生成清单并渲染进各项目 docs/state.md | 新增/修改/移动任何工具脚本后；提交前对账 | `node tool/generate-tool-index.mjs --write` |
+| 运维 | `../tool/clean-tmp.mjs` | 列出并清理 _tmp_tool/ 里超过 N 小时的临时脚本 | 收尾/提交前；临时脚本用完 | `node tool/clean-tmp.mjs [--apply] [--older-than-hours 24]` |
+<!-- END: tools -->
+
 ## 阈值来历（哪些是算的、哪些是拍的）
 
 > 为什么单列：阈值一旦被当成「事实」引用，就没人再问它凭什么。三档：**实测**（有数据）、
