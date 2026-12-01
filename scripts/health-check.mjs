@@ -1000,6 +1000,34 @@ if (!existsSync(syncScript)) {
   }
 }
 
+// ---------- 15. 工具清单与 @tool 契约一致 ----------
+// 清单是生成的（docs/state.md 里的 BEGIN/END 块）；契约头改了没重跑生成器 → FAIL。
+// 生成器在工作区根 tool/，独立克隆没有它时只 WARN，不阻断（那是环境差异，不是仓库状态）。
+const toolIndex = resolve(ROOT, '..', 'tool', 'generate-tool-index.mjs');
+if (!existsSync(toolIndex)) {
+  add('WARN', 'tools', '工作区共享生成器不在（独立克隆时正常）—— 跳过工具清单对账');
+} else {
+  const toolOut = spawnSync(process.execPath, [toolIndex, '--check', '--project', 'soulbridge'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
+  const toolLines = `${toolOut.stdout ?? ''}\n${toolOut.stderr ?? ''}`
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const toolFail = toolLines.filter((line) => line.startsWith('FAIL'));
+  if (toolOut.status === 0) {
+    add('PASS', 'tools', '工具清单与 @tool 契约一致');
+  } else {
+    add(
+      'FAIL',
+      'tools',
+      '工具清单与 @tool 契约不一致（跑 node ../tool/generate-tool-index.mjs --write）',
+      toolFail.slice(0, 4).join('; '),
+    );
+  }
+}
+
 // ---------- 输出 ----------
 const order = { FAIL: 0, WARN: 1, PASS: 2 };
 const icon = { FAIL: '✗', WARN: '!', PASS: '✓' };
