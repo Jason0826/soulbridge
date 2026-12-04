@@ -201,7 +201,7 @@ profile 位置：`D:\DSH\home\profiles\desktop\node_modules\`（`~/.dsh/profiles
 3. 替换 core：dist / adapters / package.json / README / LICENSE / NOTICE
    → profile/node_modules/soulbridge
 4. 覆盖插件：index.js + package.json → profile/node_modules/dsh-plugin-soulbridge
-5. 重启 DSH —— 用 `dsh-plugin-soulbridge/scripts/restart-dsh.ps1`，
+5. 重启 DSH —— 用工作区根的 `tool/restart-dsh.ps1`，
    且必须由**计划任务**拉起（app 的 job object 会杀掉从内部启动的脚本）
 ```
 
