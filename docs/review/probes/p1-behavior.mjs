@@ -17,6 +17,7 @@
  *  ⑦ 每个臂跑前断言 0 次注入、跑后断言事实数不变。
  */
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -445,4 +446,6 @@ async function main() {
   }
 }
 
-main();
+export { SCENARIOS };
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

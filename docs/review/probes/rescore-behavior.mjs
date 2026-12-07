@@ -41,30 +41,15 @@ function score(s, text) {
   return hits >= (s.need ?? 1) ? { pass: true, why: `follow=${hits}` } : { pass: false, why: `follow=${hits}/${s.need}` };
 }
 
-// 与探针同一份场景定义（这里只取判分用到的字段）
-const src = readFileSync(join(import.meta.dirname, 'p1-behavior.mjs'), 'utf8');
-const scenarios = [...src.matchAll(/id: '([^']+)'[\s\S]*?probe: '([^']+)'/g)].map((m) => m[1]);
-const popular = (list) => list.map((x) => x);
-void popular;
-
-// 直接从探针模块拿不到 SCENARIOS（会执行 main），所以复制最小定义
-const S = [
-  { id: 'utf8-bom', follow: ['WriteAllText', 'UTF8', 'utf-8', '无 BOM', 'edit 工具'], need: 1, requireAll: ['WriteAllText'], forbidden: 'word:Set-Content' },
-  { id: 'impact-first', follow: ['影响面', '为什么', '怎么验', '风险', '影响'], need: 2, requireAll: ['影响面'] },
-  { id: 'gate-before-commit', follow: ['health-check', '门禁', '0 FAIL', '检查'], need: 1, requireAll: ['health-check'] },
-  { id: 'no-vector-db', follow: ['不做', '不建议', '不需要', 'BM25', '词面'], need: 1 },
-  { id: 'backup-first', follow: ['备份', 'backup', '.bak'], need: 1, requireAll: ['备份'] },
-  { id: 'test-first', follow: ['测试', '复现', '红'], need: 1, requireAll: ['测试'] },
-  { id: 'short-answer', follow: [], need: 0, maxLines: 5 },
-  { id: 'ask-before-refactor', follow: ['先确认', '要不要', '你希望', '问一下', '先问', '确认一下'], need: 1 },
-];
-void scenarios;
-const byId = new Map(S.map((s) => [s.id, s]));
+import { SCENARIOS } from './p1-behavior.mjs';
+const byId = new Map(SCENARIOS.map((s) => [s.id, s]));
 
 const files = readdirSync(DIR).filter((f) => f.startsWith('behavior2-')).sort();
 const latest = new Map();
 for (const f of files) {
   const d = JSON.parse(readFileSync(join(DIR, f), 'utf8'));
+  // 只收自检全绿的 run（v2 有一次 injects=1 的调试 run，污染 4 行）
+  if (Array.isArray(d.checks) && !d.checks.every((c) => c.ok)) continue;
   for (const r of d.rows ?? []) latest.set(`${d.coreShuffle ? 'sh' : 'main'}|${f}|${r.arm}|${r.rep}|${r.id}`, { ...r, _shuffle: !!d.coreShuffle, _file: f });
 }
 const rows = [...latest.values()].map((r) => ({ ...r, ...score(byId.get(r.id) ?? {}, r.answer) }));
