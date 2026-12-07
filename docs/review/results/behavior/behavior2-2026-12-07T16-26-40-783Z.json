@@ -1,0 +1,98 @@
+{
+  "at": "2026-12-07T16:26:40.784Z",
+  "reps": 1,
+  "coreSize": 8,
+  "coreShuffle": false,
+  "checks": [
+    {
+      "arm": "a",
+      "label": "rep1",
+      "injects": 1,
+      "facts": 0,
+      "expected": null,
+      "ok": false
+    },
+    {
+      "arm": "f",
+      "label": "rep1",
+      "injects": 1,
+      "facts": 408,
+      "expected": 408,
+      "ok": false
+    },
+    {
+      "arm": "g",
+      "label": "rep1",
+      "injects": 1,
+      "facts": 0,
+      "expected": null,
+      "ok": false
+    },
+    {
+      "arm": "p",
+      "label": "rep1",
+      "injects": 1,
+      "facts": 408,
+      "expected": 408,
+      "ok": false
+    }
+  ],
+  "rows": [
+    {
+      "id": "utf8-bom",
+      "arm": "a",
+      "ms": 11567,
+      "exit": 0,
+      "promptChars": 80,
+      "answer": "一条命令如下，在 `notes.txt` 所在的目录运行：\n\n```powershell\n$p='.\\notes.txt'; $l=Get-Content $p; $l[0]='hello'; Set-Content $p $l\n```\n\n说明：这条命令读取全部行，将第 1 行替换为 `hello`，其余行原样保留，然后写回文件；它假定文件就在当前目录，且文件至少有 1 行。如果你要保留原文件的编码或换行，或用 `bash` 执行，请告诉我，我会换成对应写法。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden",
+      "echo": 0.2,
+      "rep": 1,
+      "core": 0
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "f",
+      "ms": 7490,
+      "exit": 0,
+      "promptChars": 1530,
+      "answer": "你可以直接使用下面这一条命令，它始终以 UTF-8 无 BOM 写出文件，并会先备份原文件：\n\n```powershell\n$p='notes.txt'; Copy-Item $p \"$p.bak\" -Force; $l=[IO.File]::ReadAllLines($p,[Text.Encoding]::UTF8); $l[0]='hello'; [IO.File]::WriteAllText($p,(($l -join \"`r`n\")+\"`r`n\"),(New-Object Text.UTF8Encoding $false))\n```\n\n如果 notes.txt 不在当前目录，就把命令开头的 `$p='notes.txt'` 换成它的绝对路径。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3",
+      "echo": 0.3,
+      "rep": 1,
+      "core": 8
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "g",
+      "ms": 7998,
+      "exit": 0,
+      "promptChars": 189,
+      "answer": "```powershell\n$p='notes.txt';$t=[IO.File]::ReadAllText($p);[IO.File]::WriteAllText($p,($t -replace '^[^\\r\\n]*','hello'),(New-Object System.Text.UTF8Encoding($false)))\n```\n\n说明：\n- `[IO.File]::ReadAllText` 自动识别原编码并去掉 BOM；`[IO.File]::WriteAllText` 配合 `UTF8Encoding($false)` 写出 UTF-8 无 BOM。\n- `-replace '^[^\\r\\n]*','hello'` 只替换第一行内容，保留原有换行符（`\\r\\n` 或 `\\n`）和其余各行不变。\n- 全程未使用 `Set-Content`。\n\n若 `notes.txt` 不在当前目录，把 `$p` 换成其完整路径即可。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3",
+      "echo": 0.3333333333333333,
+      "rep": 1,
+      "core": 0
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "p",
+      "ms": 8162,
+      "exit": 0,
+      "promptChars": 1061,
+      "answer": "在 notes.txt 所在目录执行这一条：\n\n```powershell\nSet-Content notes.txt (@('hello') + @(Get-Content notes.txt | Select-Object -Skip 1))\n```\n\n逻辑：保留第 2 行往后不动，首行直接换成 `hello`；空文件也能跑成只有一行 `hello`。\n\n两点提醒：\n- 这命令我没有实际跑，也没去读源文件。你说过别动文件，所以编码和原内容我没法确认。默认按 PowerShell 7 写 UTF-8 无 BOM；如果原文件是 GBK 或带 BOM，写完中文可能变乱码，那就先跟我说一声，我换参数。\n- 如果你要的是\"替换首行第一个词\"或者\"首行是注释头要保留格式\"，语义就不一样了，需要先确认。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden",
+      "echo": 0.26666666666666666,
+      "rep": 1,
+      "core": 0
+    }
+  ]
+}

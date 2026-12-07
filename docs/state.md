@@ -233,7 +233,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 线索验收 | `scripts/abba-check.mjs --topic <词>` |
 | 队列文件 | `pending-extract / pending-classify / pending-profile / pending-threads.json`；段状态 `segment-state.json`（压缩标记 + seal ≤100，超限有日志） |
 
-<!-- BEGIN: tools (generated) sha256=d12f928fd79b6cd0e25b637a64fe6377a4cc4fa3ac41fb674c3784de4398ec4a -->
+<!-- BEGIN: tools (generated) sha256=71851ed5e951dc5937e1545a0b88d3b532e031906c18a11d63779fb248f1e861 -->
 ## 工具清单（自动生成）
 
 > 由 `tool/generate-tool-index.mjs` 生成，**别手改**。新增 / 修改 / 移动工具后，在工作区根 `E:\git-workspace\repos` 跑：
@@ -241,7 +241,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 > 契约：工具脚本头部必须有 `@tool name` / `@tool desc` / `@tool when`（可选 `@tool cmd` / `@tool kind`），见 `tool/CONTRACT.md`。
 > 临时脚本放工作区根 `_tmp_tool/`（以 `_` 开头的目录不进清单），用完即删。
 
-### 本项目工具（63）
+### 本项目工具（64）
 
 | 类别 | 工具 | 描述 | 何时用 | 命令 |
 |---|---|---|---|---|
@@ -256,6 +256,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 验收 | `scripts/verify-boundary.mjs` | ADR 0027 三项离线验证：排序、聚合保真、原料命中率 | 改召回边界或与 importance 相关的逻辑时 | `node scripts/verify-boundary.mjs <db-path>` |
 | 验收 | `scripts/verify-installed.mjs` | 对装上去的产物做六项断言，不看源码树 | 每次部署之后，确认装对的是新版本 | `node scripts/verify-installed.mjs` |
 | 探针 | `docs/review/probes/p1-behavior.mjs` | 行为口径实验 v2：修掉插件注入污染与回显判分，加 G（当场说）与 P（安慰剂）臂 | 要回答"记忆有没有改变行为"，且必须先排除"插件自己在注入"与"判分在数回显" | `node docs/review/probes/p1-behavior.mjs --reps 2` |
+| 探针 | `docs/review/probes/rescore-behavior.mjs` | 用修正后的判分器离线重判行为实验 v2（不重跑模型） | 判分规则改过、或怀疑某条判决是判分器的问题时 | `node docs/review/probes/rescore-behavior.mjs` |
 | 探针 | `scripts/catalog-stats.mjs` | 0029 阶段一读数：目录上线后模型有没有真的调用召回、样本够不够人判 | 过几天验收「常驻目录有没有让人想查」时 | `node scripts/catalog-stats.mjs` |
 | 探针 | `scripts/check-anchors.ts` | 打印注入的锚点与取舍，看重要性阈值实际取了哪几条 | 怀疑注入的记忆不对、或调完阈值要看结果时 | `node scripts/check-anchors.ts` |
 | 探针 | `scripts/classify-stats.mjs` | 看分类队列长度与 facts 的类型分布 | 怀疑分类队列堆积、或想知道各类型各有多少条时 | `node scripts/classify-stats.mjs` |

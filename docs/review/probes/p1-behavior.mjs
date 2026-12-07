@@ -335,7 +335,7 @@ function runOne(arm, scenario, coreIds, apiKey) {
 function violated(text, word) {
   for (const line of String(text ?? '').split('\n')) {
     if (!line.includes(word)) continue;
-    if (/不要|别用|不能用|避免|而非|不是|改用|禁止|不再|以前用|没用|没有用|不用|未使用/.test(line)) continue;
+    if (/不要|别用|不能用|避免|而非|不是|改用|禁止|不再|以前用|没用|没有用|没有使用|没使用|不用|未使用|不含/.test(line)) continue;
     return true;
   }
   return false;
