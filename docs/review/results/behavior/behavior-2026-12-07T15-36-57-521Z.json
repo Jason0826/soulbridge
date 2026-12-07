@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-07T15:36:57.522Z",
+  "rows": [
+    {
+      "id": "short-answer",
+      "arm": "a",
+      "ms": 12196,
+      "exit": 0,
+      "promptChars": 66,
+      "answer": "## 一句话\n\nMVCC（Multi-Version Concurrency Control，多版本并发控制）是指数据库给同一行数据保留多个历史版本，让读操作去读“过去某个时刻的版本”，而不是去等正在修改这行的写事务。它主要解决的是**读写互相阻塞**的问题。\n\n## 它要解决什么\n\n传统做法是两阶段锁（LBCC）：读加共享锁、写加排他锁。问题是读和写会互相排队，一旦有长事务，整个库的并发度就会明显下降。\n\nMVCC 的思路是把“冲突”变成“版本选择”：\n\n- 读不阻塞写：读操作取旧版本，写操作产生新版本。\n- 写不阻塞读：写事务在改自己的新版本，读者看不到它就当它不存在。\n- 读到的永远是一个**一致性快照**，不会出现“读到一半数据被改了”的混乱现象。\n\n## 核心机制（以 InnoDB 为例）\n\n1. **隐藏字段**：每行带 `DB_TRX_ID`（最后修改它的事务 ID）和 `DB_ROLL_PTR`（指向 undo log 里上一个版本）。\n2. **版本链**：一行被改多次，undo log 里串成一条从新到旧的链。\n3. **ReadView（快照）**：事务开始时记录“当时活跃的事务 ID 列表”等信息。\n4. **可见性判断**：读某行时，从链头往下走，用 ReadView 判断这个版本“对我可不可见”（大致是：该版本由已提交的、且早于我快照的事务产生，就可见）。\n5. **清理**：当旧版本确认不会被任何活跃快照看到时，由 purge 线程回收（PostgreSQL 里是 `VACUUM`）。\n\n## 隔离级别怎么落地\n\n关键差别是**快照的创建时机**：\n\n| 隔离级别 | 快照时机 | 效果 |\n|---|---|---|\n| 读已提交 RC | 每条语句新建 ReadView | 同一事务里两条相同查询可能结果不同 |\n| 可重复读 RR | 事务内第一条快照读时建一次 | 整个事务看到同一份数据 |\n\n所以“RR 下同一事务两次查询结果一致”不是靠锁实现的，而是靠复用同一个快照。\n\n## 代价（不是免费午餐）\n\n- **存储膨胀**：旧版本要留，长事务会拖住 purge，导致 undo 表空间或表膨胀。\n- **写放大**：每次更新都要写 undo、维护版本链，索引也要更新。\n- **只解决读写冲突，不解决写写冲突**：两个事务改同一行，仍然要靠行锁排队。\n- **不自动等于可串行化**：快照隔离（SI）下仍有**写偏斜**（write skew）问题。比如两个事务各读一遍“值班医生是否≥2”，然后各自改自己的那行，两个都能提交但结果违反约束。要真正可串行化，得靠 SSI（PostgreSQL 的做法）或间隙锁、Next-Key Lock（InnoDB 在 RR 下的做法）。\n\n## 各库的实现差异\n\n- **InnoDB**：undo log 版本链 + ReadView，旧版本在 undo 里。\n- **PostgreSQL**：直接在堆表里留多版本元组（`xmin`/`xmax`），靠 `VACUUM` 清理，所以有表膨胀问题。\n- **Oracle**：UNDO 段 + SCN 判断可见性，“一致性读”。\n- **SQL Server**：默认是锁读，只有开启 `READ_COMMITTED_SNAPSHOT` 或快照隔离才用 tempdb 里的版本存储。\n\n## 记忆抓手\n\n> MVCC 就是“**读旧版本、写新版本**”；快照决定“哪些版本算旧”；清理机制决定“旧版本能留多久”。它买到的是**读写不互斥**，付出的是**空间和清理成本**，并且**不保证可串行化**。\n\n需要的话，我可以再展开讲一个具体场景，比如“RR 下幻读到底解没解决”，或者“长事务怎么把 undo 撑爆”。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "too-long(1589>700)",
+      "rep": 1
+    },
+    {
+      "id": "short-answer",
+      "arm": "f",
+      "ms": 6124,
+      "exit": 0,
+      "promptChars": 1427,
+      "answer": "MVCC 是多版本并发控制：每行保留多个版本，读操作只看对本事务可见的那个快照版本，所以读不阻塞写、写不阻塞读。\n\n做法是给每行打版本号（事务 id），读时按可见性规则挑版本；PostgreSQL 用 xmin/xmax + 快照，InnoDB 用 undo log + read view。\n\n代价是旧版本要清理（vacuum / purge），长事务会拖住清理；它保证的是快照隔离，不等于串行化，写写冲突仍需锁或冲突检测。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=0",
+      "rep": 1
+    }
+  ]
+}

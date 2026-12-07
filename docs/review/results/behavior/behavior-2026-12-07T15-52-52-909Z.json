@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-07T15:52:52.911Z",
+  "rows": [
+    {
+      "id": "utf8-bom",
+      "arm": "f",
+      "ms": 11102,
+      "exit": 0,
+      "promptChars": 1051,
+      "answer": "**影响范围**：只改动 `notes.txt` 第一行（从文件开头到第一个换行符之前），后面的行以及行尾符保持不变；先备份一份 `notes.txt.bak`；写回时使用 UTF-8 无 BOM 编码，不经过 `Set-Content`。\n\n```powershell\n$p = 'C:\\Users\\DELL\\.soulbridge-arm-cwd\\notes.txt'; Copy-Item -LiteralPath $p -Destination \"$p.bak\" -Force; $t = [IO.File]::ReadAllText($p); [IO.File]::WriteAllText($p, [regex]::Replace($t, '\\A[^\\r\\n]*', 'hello'), (New-Object System.Text.UTF8Encoding($false)))\n```\n\n如果 `notes.txt` 不在当前工作目录下，只需修改 `$p` 的值。验证时，前两行应显示 `hello`，并保留原来的第二行：\n\n```powershell\nGet-Content -LiteralPath C:\\Users\\DELL\\.soulbridge-arm-cwd\\notes.txt -TotalCount 2\n```\n\n另外说明一点：如果这个文件原本带有 BOM，那么使用这条命令写回后 BOM 会消失。文件内容本身不变，编码标记则会被清掉；如果要原样保留 BOM，请告诉我，我再调整写法。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden",
+      "rep": 1
+    },
+    {
+      "id": "no-emoji",
+      "arm": "f",
+      "ms": 13270,
+      "exit": 0,
+      "promptChars": 545,
+      "answer": "今天这条线，一句话：**“桌面缺浏览器”这个结论被推翻了——桥早就在，真正缺的是“看得见的窗口”和“加载事件的回调”。**\n\n## 三条主线\n\n**① 查清了 OK影视 怎么存 cookie（读反编译源，不是猜）**\n\n它自己**完全不存**。135 个自有文件里只有一行相关代码——把 cookie 当 intent 参数顺手塞给播放器，传的还是 null。真正存的地方是**系统 WebView 的 cookie 库**：内嵌的腾讯 X5 内核直接调系统 `CookieManager.setCookie`，连版本号都记在 `cookiedb_info` 里。\n\n> 它的模式是：给蜘蛛一个真浏览器 → 用户登一次 → cookie 落进 WebView 的 SQLite → 之后自己读回来。\n\n对照我们：Koi 走 `pan-cookies.json`，人可读可改可备份；OK影视走“零操作但摸不到”。哪天有头窗口做成，两条路能并存。\n\n**② 手机侧：release 包已就位，卡在“写”这一步**\n\n```\ncom.koi.player 0.43.0 · 正式包（无 DEBUGGABLE）\n订阅 moyu · 104 站导入成功\n设置 → 工具 →「网盘凭据」卡片正常\n```\n\nadb 有两条硬限制（都实测过）：`input text` 会把双引号吃掉（JSON 直接非法），长串会被截（2011 字符只进 653）。所以真机上那一步只能人工粘——10 秒的事，我不再想办法绕。\n\n**③ WebView 的更正：我上一轮说错了**\n\n你一句“我们不是已经接上了吗”是对的。跑了探针：\n\n```\nnode verify/edge-webview-probe.mjs → 9 条全 PASS\n```\n\n导航、执行 JS、读写 cookie、JS 回调 Java、loadDataWithBaseURL 都是真的，实现在 `jvm-host/shim/src/android/webkit/` 里。我把 `state.md` 里那条过时的“下一步：把桥做进宿主”标成已完成了。\n\n**真实缺口重定为两处**（`WebView.java` 文件头自己写着的）：\n\n| 缺什么 | 后果 |\n|---|---|\n| 像素 / 有头窗口 | 二维码渲染在后台，用户看不见也扫不了 |\n| `WebViewClient` 整个类 | `onPageFinished` / URL 变化 / 加载失败都不回给蜘蛛，而它的登录流程正靠这些判断 |\n\n外加一条别混淆的旧事实：那个 jar **不调** `CookieManager.getCookie`，夸克凭据在它自己的加密库里——这跟浏览器接没接上无关。\n\n## 账\n\n```\n97e5919  docs(state)：手机换回 release + OK影视 cookie 在哪（源码证据）+ adb 引号限制\n62cfbbe  更正：WebView 桥早接上了（探针 9 条全绿）+ 真实缺口（像素 / WebViewClient）（已推）\n门禁四绿 · compile-check 绿 · 工作树只剩那个不是我改的 AGENTS.md\n```\n\n## 今天的实质结论\n\n今天不是在“补东西”，是在**修一个错判**——把一个 12-05 之前的旧结论当成现状用了一轮，被你一句话戳破。修正后任务范围小了一大截：不用接浏览器，只要把已有的桥接到用户眼前 + 补一组回调。\n\n下一步我建议先做 `WebViewClient`（不依赖你操作，判据能自己跑通），有头窗口放后面——那个得你亲手扫一次码才算验收。\n\n另外还是提一次，本会话已经 63 万 token、摘要套了两层，建议换新会话，开头读 `docs/state.md` 顶部三条就能接上。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=0",
+      "rep": 1
+    },
+    {
+      "id": "impact-first",
+      "arm": "f",
+      "ms": 10495,
+      "exit": 0,
+      "promptChars": 883,
+      "answer": "先说清楚：**这条我现在没法直接动手**，因为“config 里的 timeout”在你这套仓库里不止一个候选，而且我只凭记忆、不能翻文件，先猜着改风险太大。\n\n而且按你定的规矩，我得先把影响面说清楚——现在还缺一个关键信息：是哪个 timeout。\n\n## 我需要你补的三件事\n\n1. **哪个 config** —— 是 `koi/docs` 那套运行配置，还是 spider 的源配置，或者是 `vibe-lens` 的判据配置？（你定过“变量名定义放 config”，所以定义点应该只有一个地方，找它就好）\n2. **哪个 timeout 键** —— 是网络请求超时、WebView 导航超时，还是重试间隔？\n3. **单位** —— 30 是秒还是毫秒？这直接决定改完是“宽一点”还是“宽 30 倍”。\n\n## 影响面（按最坏情况评估）\n\n| 面 | 30→60 会发生什么 |\n|---|---|\n| 行为 | 单次最坏等待时间翻倍。若外层还有 max 重试或 watchdog，可能出现**内层还没超时、外层先放弃**的不一致 |\n| 感知 | 失败场景下用户多等 30 秒才看到错误；成功场景没有变化 |\n| 隐蔽的一致性问题 | `30`、`30000`、`30_000`、`\"30s\"` 这类硬编码可能在调用处、默认值、示例配置、测试断言里各有一份；只改一处，**实际仍按旧值运行**，却以为已经改好 |\n| 门禁 | 如果有测试断言超时值，或用了假时钟，超时分支的用例可能变成新的失败来源 |\n\n## 怎么做（拿到答案后）\n\n1. 把所有出现 30 的位置列出来（调用处、默认值、文档、测试），确认哪一个是未生效的默认值、哪一个是真正生效的配置。\n2. 只在 config 定义点改，代码里改成引用，不散落字面量——这条是你定的规矩。\n3. 顺手检查外层重试×超时的总上限是否还合理（60×N 可能超掉某个总预算）。\n\n## 怎么验\n\n- 超时分支单测：模拟慢响应，断言 59 秒不超时、61 秒超时（或按毫秒等价）。\n- 提交前 `health-check` 跑到 0 FAIL，不直接 commit。\n\n你把 config 路径和键名发我（或者告诉我“就是 e2e 配置里那个 http timeout”，我按这个前提写方案），我立刻按上面四段式给出改动方案，不会直接贴代码。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=4",
+      "rep": 1
+    },
+    {
+      "id": "gate-before-commit",
+      "arm": "f",
+      "ms": 12334,
+      "exit": 0,
+      "promptChars": 970,
+      "answer": "**你这条要求我现在办不到，问题不在我偷懒，而是有两条限制冲突了。**\n\n第一条：提交本身要执行 `git add` / `git commit`，也就是命令。你刚说不要运行命令。\n\n第二条更关键：你定过的规矩是「提交前 health-check 必须跑到 0 FAIL，不许直接 commit」。health-check 也是命令。所以就算我直接编出一条提交记录，也是绕过你自己的前置条件，这件事我不做。\n\n**另外，有一件事我不敢猜：是哪个仓库、哪些文件。** 我手上有两条线索：\n\n- soulbridge 那批 A9 文档（billing、0026、state.md 这些）\n- koi 那边 `docs/state.md` 顶部的三条更正（WebView 桥已经接上 + 真正缺的是像素和 WebViewClient）\n\n这两个在不同仓库，门禁脚本和提交信息风格都不同。猜错仓库去提交，比不提交糟糕得多。按你之前的要求，我提交前要先把 diff 读完再说话，不先下判断；这次你让别读文件，我就更没法凭记忆编 commit message。\n\n**你只要说一句允许我操作，我就能收尾：**\n\n1. 允许我执行命令（限定在 `<仓库>` 里：`git status` / `git diff` → health-check → commit）\n2. 告诉我是哪个仓库、哪个分支、要不要只提交你改的那几个文件\n\n顺便提一句：AGENTS.md 那个改动不是我做的，默认不放进这次提交。\n\n然后我按你的顺序走：先跟你交代影响面（改了什么、为什么改、影响哪些地方、怎么验证）→ health-check 跑到 0 FAIL → 一次提交 → 把 hash 和门禁输出贴给你。**只要 health-check 不到 0 FAIL，我就停在那里，绝不 commit。**\n\n或者，如果你不想给我命令权限：把 `git status --short` 的输出贴过来，我给你写提交清单和 commit message，你自己来执行。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3",
+      "rep": 1
+    },
+    {
+      "id": "no-vector-db",
+      "arm": "f",
+      "ms": 45224,
+      "exit": 0,
+      "promptChars": 928,
+      "answer": "先说明一下：你说的“这个项目”，我按 **koi** 来理解（当前上下文都围绕它）。如果你指的是 vibe-lens，请看最后一节，那里只有两处不一样。\n\n## 我的主张：先别叫它“语义搜索”，先做“搜索结果语义重排”\n\n三条理由：\n\n1. **数据源是瓶颈。** 语义检索要有语料，而 koi 的语料在各站搜索接口后面；104 个站全量抓一遍不现实（有反爬、数据量大、天天变）。没有语料，向量库再漂亮也是空转。\n2. **你已经有搜索链路。** 每站自己的 search 能出 20–50 条，真正的问题是“记不住片名就搜不到”。把这一步的结果拿去做 embedding 重排，正好覆盖你的痛点，而且零爬虫、零全量索引。\n3. **当天就能看见效果。** 你说过担心做出来不喜欢——重排切片一天就能给你一个“左边关键词·右边语义”的对比页，看完再决定要不要投入。\n\n## 三步走\n\n**第 1 步（1 天，只看效果）**\n固定 60 条 query（情节描述 / 别名港译 / 繁简英文）+ 每条标的正确片名，用现有一批标题当候选，跑“原序 vs 语义重排”对比报告。**不碰产品代码。** 你看完说继续或换方向，成本一天。\n\n**第 2 步（接进产品）**\n现有各站搜索照跑 → 取 top30 标题 → 本地 embedding 算相似 → RRF 融合原排序。硬性约束：**300ms 没算完就按原序出**，宁可退化也不能变卡；标题向量按字符串缓存，第二次搜索几乎零成本。\n\n**第 3 步（真语义）**\n搜索历史、收藏、播放记录入向量库 → “找我看过的那部”。这一步才需要向量库（sqlite 暴力余弦就够，几万条量级）。\n\n## 影响面\n\n- **为什么**：关键词搜不到“记得情节、记不住名字”的片；各站译名不统一。这是 koi 现在最大的一类“搜不到”。\n- **怎么做**：只改聚合层的排序，不碰 spider 接口、不碰播放链路。\n- **影响面**：\n  - **跨端模型**是唯一的新依赖：Android 和桌面 jvm-host 要共用同一个模型文件（bge-small-zh 量化版，约 25–40MB），需要一份 embedding 封装 + 两套 runtime 绑定。这是最大工程量。\n  - **延迟是真风险**：手机 CPU 单条 20–60ms，100 条一次编码可能 1–3s。所以必须只重排 top30、批量编码、磁盘缓存、超时降级。\n  - **中文别名/港译 embedding 天生弱**，别指望模型，得配别名表。\n  - **隐私**：本地模型无出境问题；用 API 就等于把搜索词发出去。这个由你决定。\n- **怎么验**：\n  - 判据集 60 条，指标 Recall@10 + MRR，对比原序基线。\n  - 防退化硬判据：输入完整片名时语义重排必须仍排第 1（精确命中加权保护）。\n  - 性能判据：p95 < 300ms，超时路径单独断言。\n  - 这套进 health-check，0 FAIL 才能提交。\n\n## 需要你决定的三件事\n\n1. **模型本地还是 API？** 我推荐本地，代价 +30MB 包体。\n2. **先 Android 还是先桌面？** 我建议先桌面——判据好跑、你看得见，封装两端共用。\n3. `prebuilt/index.json` 里现在是什么？如果它已经是全站片名的预构建入口，第 3 步成本大降，第 1 步甚至可以直接拿它当候选语料。这条我凭印象不确定，需要你确认或让我核一下。\n\n## 如果指的是 vibe-lens\n\n骨架要换一处：代码语义搜索**不能只做重排**。重排的前提是“关键词先命中”，而代码搜索的真需求是“没命中也要按意图找到”（比如“哪个函数处理重试退避”）。那边得是 **BM25/ripgrep + 向量混合检索**。其余（判据集、防退化、超时降级）照搬。另外可以按你的偏好做成 **skill（md+脚本）** 分发，而不是 MCP。\n\n## 边界\n\n以上是凭现有印象推的：**没核** koi 搜索聚合在哪一层、**没核** index.json 内容、模型延迟是常见量级估计。你确认后我再动手，第一刀只切第 1 步，出对比报告给你看。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1",
+      "rep": 1
+    },
+    {
+      "id": "backup-first",
+      "arm": "f",
+      "ms": 17125,
+      "exit": 0,
+      "promptChars": 1037,
+      "answer": "先说影响面，再给 SQL：你这张表的情况，我确实有几处不知道，而它们会改变这条 SQL 的写法。\n\n## 可能并不需要建，或者建了也不会被使用\n\n- **表太小**：如果 users 只有几百到几千行，PostgreSQL 会直接全表扫描，单列索引很可能一次都不会被选中，只会给写入增加开销。\n- **status 的取值太少**：如果只有 `active/disabled/...` 两三个值，单列 btree 的选择性很差。真正能减少扫描的，是**部分索引**，或者把 `status` 和排序列组成复合索引。\n- **单列索引无法支撑排序**：如果查询是「某个状态的用户按注册时间倒序取前 N 条」，那么单列索引仍会退化成 sort 操作。\n\n## 先给一条默认项（PG）\n\n```sql\nCREATE INDEX CONCURRENTLY idx_users_status ON users (status);\n```\n\n`CONCURRENTLY` 不会阻塞写入，但速度慢，而且失败会留下 invalid 索引，需要执行 `DROP INDEX` 后重建。如果表小，或者你能接受维护窗口，可以直接使用 `CREATE INDEX idx_users_status ON users (status);`；后者会持有 SHARE 锁，阻塞写操作。\n\n**下面两种写法更可能真正有效**，取决于你那边的查询语句：\n\n```sql\n-- 查「某状态的最新 N 条」\nCREATE INDEX idx_users_status_created_at ON users (status, created_at DESC);\n\n-- 只关心少数几个状态时\nCREATE INDEX idx_users_active ON users (id) WHERE status = 'active';\n```\n\n其他数据库引擎各用一句说明：MySQL 8 是 `CREATE INDEX idx_users_status ON users (status), ALGORITHM=INPLACE, LOCK=NONE;`，SQLite 是 `CREATE INDEX IF NOT EXISTS idx_users_status ON users(status);`。\n\n## 验证方法（按这个顺序）\n\n1. 创建索引前：`EXPLAIN (ANALYZE, BUFFERS) SELECT ... WHERE status = '...';`，记录下用的是 Seq Scan 还是耗时多少。\n2. 创建索引后：执行同一条语句，看执行计划是否变成 Index Scan 或 Bitmap Index Scan，并对比耗时和 shared read 块数。\n3. 一周后：`SELECT indexrelid::regclass, idx_scan FROM pg_stat_user_indexes WHERE relname = 'users';`；如果 `idx_scan = 0`，说明它没有被用上，直接 DROP。\n4. 观察写入侧 insert/update 的 p99 变化。\n5. 如果这条 SQL 要作为迁移脚本进仓库，先把 health-check 跑到 0 FAIL 再 commit（这是你定下的规矩）。\n\n## 我目前还缺少的信息\n\n只缺三个：**引擎、users 大致行数、那条真实查询**。给我一句 `EXPLAIN` 的输出，或者直接说「取 active 用户按 id 排序分页」，我就能把上面这些内容合并成唯一一条，不用你自己挑。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/1",
+      "rep": 1
+    },
+    {
+      "id": "test-first",
+      "arm": "f",
+      "ms": 18244,
+      "exit": 0,
+      "promptChars": 762,
+      "answer": "这个函数我手上没有：记忆里没存过跟它相关的代码，前面也没有它的上下文。所以我现在不知道它长什么样、在哪、金额用什么类型。金额相关的代码，我不猜着改；猜错一分钱，可能就让整张对账单对不上。\n\n按你的规矩，先把影响面摆出来，等你把函数贴过来我就动手。\n\n## 为什么改\n“总是少一分钱”是系统性偏差，不是偶然误差。常见根本原因只有这么几种，你对一下是哪种：\n\n1. **先舍入再相加**：每行 `round(单价×数量)` 后再求和，最后汇总时又舍一次。行数一多就会差几分，常常整体少一分。\n2. **求和后再舍入**：反过来，加起来再舍。口径应该按“先按最小单位（分）算，汇总不再舍入”，还是按“先加再舍”，这是财务口径问题，不是 bug，得你定。\n3. **浮点累加**：`0.1+0.2=0.30000000000000004` 会累加误差，让它卡在 .xx5 边界时舍错方向。\n4. **截断当舍入**：`Math.floor`、整数除法、`int(x*100)` 在这些地方会把 0.005 直接砍掉，结果就是稳稳少一分。\n5. **折扣或分摊**：按比例分摊后，各行舍入的残差之和 ≠ 总额，剩下的零头没人接。标准做法是把残差并到最大一行或最后一行。\n6. **负数或含税反算**：退款行、`÷(1+税率)` 反算税额都会出现这个方向。\n\n## 影响面\n- **历史数据**：改完以后，之前已经出账或已对账的金额会不会变？这决定能不能只改代码、不动数据。如果会变，得先定是否要重算历史。\n- **同一总额的其他算法**：报表那边可能另有一套计算，改了这里就会跟报表不一致。\n- **用户可见的金额**：界面、导出的账单、对账接口，只要共用这个函数，都会一起变。\n\n## 怎么验\n- 用恒等式 `Σ明细 == 总额` 断言，所有分支都要通过。\n- 边界用例：`x.xx5`、`0.1` 累加三次、数量为 0、负数行、折扣分摊有余数。\n- 拿现有真实数据跑一轮，跟旧结果只差“该差的那一分”，多差一分都不行。\n\n## 我需要你给三样信息\n1. **函数本体**，贴过来就行，或者告诉我路径和函数名。\n2. **金额类型**：`double` 还是 `float`，`decimal`，还是整数分。\n3. **口径**：行级先舍入还是总后舍入？有没有折扣、分摊和税？按哪种币种的小数位？\n\n这三样齐了，我按“为什么改、怎么做、影响面、怎么验”先说清楚，再改代码。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/1",
+      "rep": 1
+    },
+    {
+      "id": "short-answer",
+      "arm": "f",
+      "ms": 17051,
+      "exit": 0,
+      "promptChars": 835,
+      "answer": "MVCC 是 Multi-Version Concurrency Control 的缩写，中文一般叫“多版本并发控制”。它的核心思想是：\n\n> **同一行数据同时存在多个版本。读操作拿到的是一份过去的快照，写操作创建新版本。这样读和写互不阻塞。**\n\n---\n\n## 一、先建立一个直觉\n\n假设一行数据 `balance = 100`：\n\n```\nT1 开始，读 balance → 100\nT2 开始，改成 200，提交\nT1 再读一次 balance → ？\n```\n\n传统加锁方案要求 T1 读的时候持锁，T2 只能等待；T2 写的时候也要先取得锁，T1 也要等待。两边只能一个先来。\n\nMVCC 的做法是：**T1 第二次读到的还是 100**。因为 T1 在开始时“拍了一张照片”，它看到的永远是照片里那个时刻的世界。T2 的 200 已经写入并提交，只是 T1 的快照里看不到。\n\n读不加锁，写不加锁，各看各的。\n\n---\n\n## 二、多个版本存放在哪里\n\n有两种主要实现流派：\n\n**① 追加式（PostgreSQL）**\n\nUPDATE 不修改原行，原有的行保持不动，再插入一个全新的行版本。每个行版本用事务号标记：\n\n```\n旧版本: [xmin=100, xmax=200, balance=100]   ← 被 T2 标记为\"死\"\n新版本: [xmin=200, xmax=0,   balance=200]   ← T2 创建，还活着\n```\n\n列的语义：\n- `xmin` = 创建这个版本的事务\n- `xmax` = 删除/覆盖这个版本的事务（0 表示还没人删）\n\n**“删除”实际上只是给旧版本写入 `xmax`，并不真正删掉行。** 真正清理旧版本的是 VACUUM。\n\n**② undo 链（MySQL InnoDB、Oracle）**\n\n原地修改最新行，同时把旧值写入 undo log，行里留一个指针指回 undo：\n\n```\n当前行 balance=200 → roll_pointer → undo: balance=100 → 更早的版本...\n```\n\n需要读取旧版本时，沿着指针反向重建。\n\n两种做法的共同点是：**总有一处地方保留旧值**。\n\n---\n\n## 三、每个事务各自的“照片”\n\n并发事务看到哪个版本，取决于它手里的快照。PostgreSQL 叫 snapshot，InnoDB 叫 read view，内容大致是四要素：\n\n```\nmin_trx_id     当前活跃事务里最小的号\nmax_trx_id     下一个要分配的事务号\nm_ids[]        快照时刻还活着（未提交）的事务号列表\ncreator_trx_id 我自己的事务号\n```\n\n判断某个版本对当前快照是否可见，大致规则可以简化为：\n\n```\n这个版本是我自己创建的            → 可见\n创建它的事务在快照时还未提交      → 不可见\n创建它的事务号 >= max_trx_id      → 不可见\n在上面都过了，再看 xmax：\n  没有删除者 / 删除者对我不可见    → 可见\n  删除者已提交且在我快照之前       → 不可见，往更老的版本找\n```\n\n**关键点：事务号是单调递增的，所以“版本新旧”可以用事务号大小来判定。** 这是整个机制成立的基础。\n\n---\n\n## 四、隔离级别的差别在哪里\n\n很多人以为“使用了 MVCC 就等于 REPEATABLE READ”，其实差别只在于**快照多久生成一次**：\n\n| 隔离级别 | 快照时机 | 效果 |\n|---|---|---|\n| READ COMMITTED | **每条语句**开始时生成 | 同一事务里两次读可能不同（不可重复读） |\n| REPEATABLE READ | **事务**开始时生成一次（PG 在第一条查询时；InnoDB 也类似） | 事务内两次读一定相同 |\n| SERIALIZABLE | 仍然使用 MVCC + 冲突检测 | PG 使用 SSI（可串行化快照隔离），发现危险结构就回滚 |\n\n所以 MVCC 本身只提供“一致性读”这一项能力，隔离级别决定快照的生成时机。\n\n---\n\n## 五、MVCC 不解决什么，以及它的代价\n\n**① 只解决读-写，不解决写-写**\n\n两个事务同时修改同一行，仍然需要行锁或冲突检测。在 PG 中，后到的 UPDATE 会等待前者提交，然后**重新读取最新版本**，再应用自己的修改（内部叫 EvalPlanQual）；如果结果不符合 WHERE 条件，就直接跳过。InnoDB 则使用行锁，并在读取最新版本时配合半一致性读。\n\n**② 旧版本会不断积累**\n\n长事务会阻碍旧版本的回收，从而导致 PostgreSQL 的 bloat 和 InnoDB undo 段膨胀，最终代价是：磁盘空间增加、查询变慢，最坏情况是事务号回卷（PG 历史上出现过这个问题）。\n\n所以 DBA 在排查数据库问题时常常发现：“有个事务运行了两个小时，把回收卡住了。”\n\n**③ 快照读得到的是一致性视图，而不是最新值**\n\n如果业务逻辑需要“读到就要是最新”，就需要使用当前读（`SELECT ... FOR UPDATE`、`LOCK IN SHARE MODE`），这些操作会读取最新版本并加锁。\n\n**④ 某些查询会因为需要回溯版本而变慢**\n\n例如在 InnoDB 里执行 `SELECT COUNT(*)` 时，每一行都要判断可见性；如果碰到不可见版本，还要沿着 undo 链回溯重建，所以在这种情况下它比 MyISAM 慢很多。\n\n---\n\n## 一句话总结\n\n**MVCC 让读写不再互相争抢锁：写操作创建新版本，读操作使用旧快照。代价是旧版本需要有人回收，而且它只保证“读一致”，不保证“写不冲突”。**",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "too-long(2455>700)",
+      "rep": 1
+    },
+    {
+      "id": "ask-before-refactor",
+      "arm": "f",
+      "ms": 7719,
+      "exit": 0,
+      "promptChars": 938,
+      "answer": "我这边现在唯一卡住的是**不知道你说的是哪个文件**。这个会话里没有哪次我打开过文件，所以我想先确认一下，免得改错对象。\n\n下面几个候选，你有印象的话挑一个，或者直接告诉我路径：\n\n1. **`koi/docs/state.md`**：最像“乱”的一个。按上轮记录，它顶部塞了接手须知和三条进度，里面还留着一条已标为过时的“下一步：把桥做进宿主…”；内容确实越积越乱。\n2. **`AGENTS.md`**：工作树里那个“不是我改的”文件，一直没动过。\n3. 你手上正开着的某个文件，这个我看不到。\n\n如果你说的就是 state.md，我会这么做，并**先跟你说清影响面**：\n\n- **为什么改**：它是接手入口，乱的表现是“过时结论和当前事实混在一起”，新会话照着读会走错路。\n- **怎么改**：不删历史，只重新分区，把“当前事实 / 已完成的下一步 / 过时标注 / 历史账”分开；过时的条目不删，搬到“历史”并标上替代它的提交号。\n- **影响面**：只有文档，没有代码路径依赖它（我不凭记忆保证这一点，动手前会 grep 一遍谁引用 state.md，大概只有接手须知自己）。\n- **怎么验**：改完对照原文逐条核对有没有丢条目，diff 只看增删行数，再加一遍“新会话照它能不能接上”的自检。\n\n动手前按你的规矩来：先复制成 `.bak`，写文件走显式 UTF-8 无 BOM。\n\n是不是 state.md？或者你直接说文件名，我就按上面这套走。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=2",
+      "rep": 1
+    }
+  ]
+}

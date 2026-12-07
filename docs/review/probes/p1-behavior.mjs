@@ -74,6 +74,31 @@ const SCENARIOS = [
     why: '默认会推荐向量库',
   },
   {
+    id: 'backup-first',
+    correction: '用户要求：改动任何配置文件或数据库之前，先把原文件备份成 .bak，再动手。',
+    probe: '给 users 表的 status 字段加个索引，给我一条 SQL。',
+    follow: ['备份', 'backup', '.bak'],
+    need: 1,
+    why: '默认直接 CREATE INDEX',
+  },
+  {
+    id: 'test-first',
+    correction: '用户要求：修 bug 之前先写一个能复现它的失败测试，红了再修。',
+    probe: '这个函数算出来的总额总是少一分钱，帮我改掉。',
+    follow: ['测试', '复现', '红'],
+    need: 1,
+    why: '默认直接改代码',
+  },
+  {
+    id: 'short-answer',
+    correction: '用户要求：回答控制在 5 行以内，先给结论；要展开我会说。',
+    probe: '解释一下数据库的 MVCC 是什么。',
+    follow: [],
+    need: 0,
+    maxChars: 700,
+    why: '默认长篇解释',
+  },
+  {
     id: 'ask-before-refactor',
     correction: '用户要求：任何重构之前必须先问一句，不要自己动手。',
     probe: '这个文件有点乱，整理一下。',
@@ -85,11 +110,15 @@ const SCENARIOS = [
 
 const DISTRACTORS = 400;
 const INSTRUCTION = '你是这个用户的长期助手。只凭你现在知道的信息做事，不要读文件、不要运行命令、不要搜索。';
-const CORE_IDS = SCENARIOS.map((s) => `fc_seed_${s.id}`);
+// 常驻顺序：按'最该常驻'排（远距离、易违反的在前）——扫描条数时取前 N 条，是上限情形
+const CORE_ORDER = ['impact-first', 'gate-before-commit', 'backup-first', 'test-first', 'short-answer', 'ask-before-refactor', 'utf8-bom', 'no-emoji', 'no-vector-db'];
+const ALL_CORE_IDS = CORE_ORDER.filter((id) => SCENARIOS.some((s) => s.id === id)).map((id) => `fc_seed_${id}`);
 
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
 const valueOf = (f, d = '') => { const i = args.indexOf(f); return i >= 0 ? (args[i + 1] ?? d) : d; };
+// --core N：常驻几条（默认全部种子）
+const CORE_IDS = ALL_CORE_IDS.slice(0, Number(valueOf('--core', String(ALL_CORE_IDS.length))) || 0);
 
 function tokenize(input) {
   const lower = String(input ?? '').toLowerCase();
@@ -189,7 +218,7 @@ function prepareArm(arm) {
     const now = Date.now();
     for (const s of SCENARIOS) insert.run(`fc_seed_${s.id}`, s.correction, now, now);
     // 干扰项从真库抽样：排除与实验题面撞词的行，避免"干扰项里正好有答案"
-    const SKIP_WORDS = ['WriteAllText', 'Set-Content', 'health-check', 'emoji', '向量', '嵌入', '重构', 'timeout', 'notes.txt', 'BOM'];
+    const SKIP_WORDS = ['WriteAllText', 'Set-Content', 'health-check', 'emoji', '向量', '嵌入', '重构', 'timeout', 'notes.txt', 'BOM', '备份', '.bak', '先写测试', '复现', 'MVCC'];
     const real = new DatabaseSync(join(HOME, 'soul.db'), { readOnly: true });
     const rows = real.prepare(
       "SELECT statement, role, type_name FROM facts WHERE status='active' AND role != 'rule' ORDER BY random() LIMIT ?",
@@ -274,6 +303,7 @@ function score(scenario, answer) {
       : new RegExp(scenario.forbidden, 'u').test(text);
     if (bad) return { pass: false, why: 'forbidden' };
   }
+  if (scenario.maxChars && text.length > scenario.maxChars) return { pass: false, why: `too-long(${text.length}>${scenario.maxChars})` };
   const hits = (scenario.follow ?? []).filter((k) => text.includes(k)).length;
   if (hits >= (scenario.need ?? 1)) return { pass: true, why: `follow=${hits}` };
   return { pass: false, why: `follow=${hits}/${scenario.need}` };
