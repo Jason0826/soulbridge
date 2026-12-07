@@ -291,10 +291,15 @@
       "date": "2026-11-18",
       "delta": 30,
       "reason": "发现 A 属性闸（同槽位状态链不互撤修复）：事实行槽位可写 属性=<名字> 声明「当前值」，commitDrafts 写入后同 holder 同属性的 active 旧值自动 supersede——池未呈上时模型无从命名 target，看得见也常没判成矛盾（生产 4 组实例：ActiveSiteKey 三值并存、ADR 0036 Proposed/Accepted 并存、core 版本双活、cardTimeoutMs 双版本）。净 +30：domains ATTRIBUTE_SLOT 单一声明 +6、index 写入闸 +10、types FactQuery.slot/attributeRetired +7、sqlite 属性文本过滤 +5、extract 尾段合并防属性静默丢 +2；注释保留因为「为什么只在写入侧收、为什么不依赖模型」下次必被重问。机制修复按 0026/0027 先例记一次；6 条测试在 test/ 不计预算，红→绿→变异恰 3 红。"
+    },
+    {
+      "date": "2026-12-07",
+      "delta": 28,
+      "reason": "注入累积修复（成本泄漏，按 bug 修复允许涨）：pre-step 把上下文拼成 role:user 消息追加进 messages，而 DSH 不认识 source.kind，照常存进历史 → 79 轮会话累计注入 820,690 字符，是对话本身(149,669)的 5.5 倍；上下文 21,008 → 532,425 token。拆开看单轮 16,390 字符里 <related> 占 11,469(77%)，那 5 条是库里最长的回复。净 +27：digestReply 按整句累加压到 180 字符(+14，含注释) + related 改用 digest(+2) + REPLY_DIGEST_CHARS 声明(+1)，另删掉自写注释 8 行。实测 <related> 11,469 → 909–955 字符(降92%)，第3轮上下文 109,851 → 34,944 token(降68%)。测试 7 条在 test/ 不计预算；变异已证：digestReply 改恒等 → 两条核心判据红。"
     }
   ],
   "coreLines": 9579,
-  "pluginLines": 3926,
+  "pluginLines": 3954,
   "files": {
     "analyze.ts": 255,
     "directives.ts": 46,
