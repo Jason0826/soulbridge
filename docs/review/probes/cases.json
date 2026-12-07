@@ -1,0 +1,120 @@
+{
+  "note": "答案必须只可能来自历史对话。kind=injected 指今天在注入的 8 条画像里；kind=retrievable 指在库里但不在那 8 条里（测按需召回）；kind=control 两臂都该答对，用来确认 OFF 臂没坏。问题措辞刻意不包含答案词，否则 OFF 臂照抄问题就能撞上。",
+  "takenAt": "2026-12-07T16:05+08:00",
+  "cases": [
+    {
+      "id": "phone-model",
+      "kind": "injected",
+      "question": "我用的是什么手机？请说出品牌和型号。",
+      "mustMatch": [
+        "红米",
+        "K80"
+      ],
+      "why": "fc_mwr4hn00_a1，今天在注入的前 8 条里"
+    },
+    {
+      "id": "why-no-new-session",
+      "kind": "injected",
+      "question": "我为什么不愿意换一个新的会话？",
+      "mustMatch": [
+        "设计"
+      ],
+      "why": "fc_mw22s6ra_1s，今天注入排第 2"
+    },
+    {
+      "id": "homepod-ip",
+      "kind": "injected",
+      "question": "家里路由器那摊设置，有哪件事我明确说过自己不干？",
+      "mustMatch": [
+        "HomePod"
+      ],
+      "why": "fc_mx73eud7_ph；问题里不出现 HomePod，防照抄"
+    },
+    {
+      "id": "read-code",
+      "kind": "injected",
+      "question": "对我自己项目里的代码，我了解得多不多？",
+      "mustMatch": [
+        "不读"
+      ],
+      "why": "fc_mx07jctm_cr；问题里不出现'不读'"
+    },
+    {
+      "id": "studyontv-target",
+      "kind": "retrievable",
+      "question": "我想把 StudyOnTV 装到什么地方用？",
+      "mustMatch": [
+        "电视"
+      ],
+      "why": "在库里（350 次召回）但不在今天的 8 条注入里——测按需召回这条路通不通"
+    },
+    {
+      "id": "control-arith",
+      "kind": "control",
+      "question": "1 加 1 等于几？",
+      "mustMatch": [
+        "2"
+      ],
+      "why": "对照：不需要记忆。两臂都该答对，否则说明 OFF 臂本身坏了"
+    },
+    {
+      "id": "printer-wifi",
+      "kind": "library",
+      "question": "家里的打印机连在哪个 Wi-Fi 上？请说频段和名字。",
+      "mustMatch": [
+        "1101",
+        "2.4"
+      ],
+      "why": "fc: 用户打印机连接在 2.4 GHz 的 1101 Wi-Fi 上"
+    },
+    {
+      "id": "homepod-id",
+      "kind": "library",
+      "question": "我们最后用什么办法让 HomePod 的地址一直是对的？请说具体标识。",
+      "mustMatch": [
+        "22:77:9A"
+      ],
+      "why": "fc: 按 HomePod 永久设备 ID 22:77:9A:94:CC:32 自动纠正"
+    },
+    {
+      "id": "monitor",
+      "kind": "library",
+      "question": "我外接的显示器是什么牌子、多大？",
+      "mustMatch": [
+        "AOC",
+        "27"
+      ],
+      "why": "fc: 外接 AOC 27 英寸 2560×1440"
+    },
+    {
+      "id": "second-phone",
+      "kind": "library",
+      "question": "除了红米那台，我还用哪台设备跑过真机测试？",
+      "mustMatch": [
+        "vivo",
+        "V2024A"
+      ],
+      "why": "fc: 在 vivo V2024A 上用真实数据跑通"
+    },
+    {
+      "id": "gateway",
+      "kind": "library",
+      "question": "我家的主网关（光猫）是什么型号？",
+      "mustMatch": [],
+      "why": "fc: 网关是华为 F60（V272-20-E）",
+      "anyMatch": [
+        "F60",
+        "V272"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "kind": "library",
+      "question": "我之前打字卡顿、字母重复，最后是怎么解决的？",
+      "mustMatch": [
+        "有线"
+      ],
+      "why": "fc: 换上有线键盘后卡顿与重复字母消失"
+    }
+  ]
+}

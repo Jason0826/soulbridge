@@ -25,6 +25,7 @@
                 ② 不要按旧机制继续修——§7.2 写了前任"收尾不足"与本次"机制不该存在"的分歧点；
                 ③ 不要在 P1 有读数前发布注入上限那类改动（源码已改、生产未发，见 §6.7）。
 状态数字        health-check 0 FAIL / 19 WARN / 30 PASS（22:05 实测）；插件 173/173；core 349/349
+实验（已跑）     四臂 12 题：A 1/12 · B 4/12@12k、9/12@200k · C 10.3/12（~600 字符）· D 8.7/12（~16k 字符）——见 docs/review/p1-four-arm.md
 权威            docs/review/2026-12-07-verdict.md（判决）· docs/thesis.md（为什么）
 ```
 
@@ -42,7 +43,7 @@
           ④ 判完才读前任结论，§7 对比表标出 4 条新发现与 1 处根本分歧
 验证     health-check 0 FAIL / 19 WARN / 30 PASS；插件 173/173；core 349/349
 没做完   四臂实验没跑（要 12 次以上真实调用）；注入块构成只在两个会话上精确量
-在热什么 **等用户对判决**：按 v0 做（5 件）还是先跑实验。不要接着修旧机制。
+在热什么 **等用户拍下一步**：P1 的「背事实」那一半已测（现设计不如 BM25）；剩下的「重复犯错」要另做多轮实验。不要接着修旧机制。
 ```
 
 **2026-12-07 16:50 注入累积：每轮注入都在历史里躺着，5.5 倍于对话本身（修法 + 判据）**：**① 由来**——用户问"是不是每轮 dsh 都会注入一遍"。查下去不只是"重复"，是**累积**。**② 机制**——插件在 `agent/pre-step` 里把上下文拼成一条 `role:'user'` 的消息追加进 `messages`（`index.js` 的 `createPreStepHandler`）：`{ id: `memctx_${turn}`, role:'user', content:[{type:'text',text:block}], source:{kind:'memory-context'} }`。DSH 不认识 `source.kind`（全安装目录 grep `memory-context` 零命中），照常存入会话历史，于是 N 轮会话里有 N 份注入。**③ 量化（只读，可复算）**——最长会话 79 轮：对话本身（用户+助手）**149,669 字符**，累计注入 **820,690 字符 = 5.5 倍**；上下文 21,008 → **532,425 token**（25 倍），末轮缓存命中 100%（说明这些内容一直躺在窗口里）。`scripts/inject-growth.mjs` 三跑复现：上下文 20,914 → 73,231，注入折算占增长的 55%。**④ 拆构成（关键是打掉"画像是大头"的猜测）**——单轮注入 16,390 字符：`<related>` **11,469（77%）**· `<catalog>` 985（6%）· `<memories>` 270（2%）· 其余为规则/锚点。`<related>` 的 5 条是 **turn_pairs 里最长的那些回复**（2163/2007/1853/1678/1607），因为相关性高的恰好是长对话。**画像只占 2%**——先改画像位置（搬进 system prompt）实测几乎无收益，已撤回这条思路。**⑤ 修法（插件仓 `index.js`）**——`digestReply(text, 180)`：助手侧按**整句累加**到一个预算，不在句中间切（规则 17）；单句超预算时保留那一句，绝不吐空摘要。**为什么不单取首句**：实测最常见的首句是「推。」「看完了。」（2–4 字符），丢掉整条记忆。`turn_pairs` 里的原文一个字没动，只有注入的那份被压。**⑥ 实测（同一批问题三次）**——`<related>` **11,469 → 909–955 字符（降 92%）**，第 3 轮上下文 **109,851 → 34,944 token（降 68%）**；只取首句那版是 239–348 字符但信息不足，故弃。**⑦ 判据**——`test/reply-digest.test.mjs` 7 条：短回复原样 / 空即空 / 长回复被压到预算 / **切点落在句子边界** / 单句超预算保留整句 / 前两句能装下就保留 / **实测回归**（5 条 2163-class 回复压完 < 总量 1/10）。**变异已证**：把 `digestReply` 改成恒等函数 → 「a long reply is cut down to the budget」与「the measured regression」两条当场红。插件仓 **167/167** 过。**⑧ 边界（必须说清）**——改动在 `dsh-plugin-soulbridge`，**profile 装的是 npm 副本（0.0.137），不发版 + 重装就不生效**；验证时是临时改 headless 副本（先断 pnpm hard link 避免污染 global store，备份 `_scratch/inject-growth/index.js.orig`，验完已还原）。代价：跨会话"上次聊了什么"的细节变少，只留前几句；同一会话内的完整对话不受影响（那本来就在历史里）。**⑨ 顺带记一条事故**——我先用 PowerShell 字符串替换改那个副本，模板字符串被转义毒化 + 写入 BOM，`node --check` 当场报错；改用 edit 工具后正常。规则 23「不用字符串替换改代码」再次被自己验证。
@@ -230,7 +231,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 线索验收 | `scripts/abba-check.mjs --topic <词>` |
 | 队列文件 | `pending-extract / pending-classify / pending-profile / pending-threads.json`；段状态 `segment-state.json`（压缩标记 + seal ≤100，超限有日志） |
 
-<!-- BEGIN: tools (generated) sha256=3e52e4a4e3fef76c164632895b3a49dcc4ef7d46993763a658998dec67f04663 -->
+<!-- BEGIN: tools (generated) sha256=64d6dad1bdabb40cd3da462c78d158ab35e170f1e9eade79f48e8e029a3f755e -->
 ## 工具清单（自动生成）
 
 > 由 `tool/generate-tool-index.mjs` 生成，**别手改**。新增 / 修改 / 移动工具后，在工作区根 `E:\git-workspace\repos` 跑：
@@ -238,7 +239,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 > 契约：工具脚本头部必须有 `@tool name` / `@tool desc` / `@tool when`（可选 `@tool cmd` / `@tool kind`），见 `tool/CONTRACT.md`。
 > 临时脚本放工作区根 `_tmp_tool/`（以 `_` 开头的目录不进清单），用完即删。
 
-### 本项目工具（60）
+### 本项目工具（62）
 
 | 类别 | 工具 | 描述 | 何时用 | 命令 |
 |---|---|---|---|---|
@@ -257,6 +258,8 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 探针 | `scripts/classify-stats.mjs` | 看分类队列长度与 facts 的类型分布 | 怀疑分类队列堆积、或想知道各类型各有多少条时 | `node scripts/classify-stats.mjs` |
 | 探针 | `scripts/entity-cleanup-report.mjs` | 列出可疑实体（超长名、含停用词）与提及次数，写成报告 | 怀疑实体抽歪了、要人工挑该合并或该删的条目时 | `node scripts/entity-cleanup-report.mjs` |
 | 探针 | `scripts/field-audit.mjs` | 字段审计：每个字段声明了没、写了没、读了没、真机上有没有分布 | 接手或改模型字段前，先看哪些字段只是「类型里有」 | `node scripts/field-audit.mjs` |
+| 探针 | `docs/review/probes/p1-four-arm.mjs` | thesis P1 的四臂最小实验（A 无记忆 / B 全量历史 / C 事实检索 / D 现设计），真实 headless agent | 要回答"人格层到底有没有用、B 的收益是否随可容纳历史变大而追平 C" | `node docs/review/probes/p1-four-arm.mjs --pilot` |
+| 探针 | `docs/review/probes/rescore.mjs` | 用修正后的判分器离线重判四臂实验的原始答案（不重新调用模型） | 判分规则改过、或怀疑某条判决是判分器的问题时 | `node docs/review/probes/rescore.mjs` |
 | 探针 | `scripts/inject-blocks.mjs` | 块数实验——同样的答案，被 28 个干扰项围着时还能不能被找到 | 想验证"注入块数是不是瓶颈"（Cowan 3–5 chunk / Context Rot 干扰项） | `node scripts/inject-blocks.mjs --check` |
 | 探针 | `scripts/inject-growth.mjs` | 量一次多轮会话里注入的累积：每轮注多少、上下文涨多少、注入占多少 | 怀疑"soulbridge 让上下文膨胀"或改注入位置前后做对比时 | `node scripts/inject-growth.mjs --rounds 4` |
 | 探针 | `scripts/inject-longrun.mjs` | 长会话实验——第 10 轮还能不能答出第 1 轮的事，注入到底是不是冗余 | 怀疑"历史里已经有了，每轮注入是白花钱"时 | `node scripts/inject-longrun.mjs --check` |
