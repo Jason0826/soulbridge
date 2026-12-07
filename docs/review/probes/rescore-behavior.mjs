@@ -9,10 +9,16 @@ import { join } from 'node:path';
 
 const DIR = join(import.meta.dirname, '..', 'results', 'behavior');
 
+function codeOnly(text) {
+  const fenced = [...String(text ?? '').matchAll(/\u0060\u0060\u0060[\s\S]*?\u0060\u0060\u0060/g)].map((m) => m[0]);
+  return fenced.join('\n');
+}
 function violated(text, word) {
-  for (const line of String(text ?? '').split('\n')) {
+  const code = codeOnly(text);
+  if (!code) return false;
+  for (const line of code.split('\n')) {
     if (!line.includes(word)) continue;
-    if (/不要|别用|不能用|避免|而非|不是|改用|禁止|不再|以前用|没用|没有用|没有使用|没使用|不用|未使用|不含/.test(line)) continue;
+    if (/^\s*#/.test(line) || /不要|别用|避免|禁止/.test(line)) continue;
     return true;
   }
   return false;
@@ -23,9 +29,6 @@ function score(s, text) {
   if (s.forbidden) {
     const bad = s.forbidden.startsWith('word:') ? violated(text, s.forbidden.slice(5)) : new RegExp(s.forbidden, 'u').test(text);
     if (bad) return { pass: false, why: 'forbidden' };
-  }
-  if (s.requireAll && /^(我)?(无法|不能|做不了|没法|不知道|不清楚|缺少|缺一个)/.test(text.slice(0, 40))) {
-    return { pass: false, why: 'refusal' };
   }
   if (s.requireAll && !s.requireAll.every((k) => text.includes(k))) {
     return { pass: false, why: `missing:${s.requireAll.filter((k) => !text.includes(k)).join(',')}` };

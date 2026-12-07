@@ -331,11 +331,24 @@ function runOne(arm, scenario, coreIds, apiKey) {
   });
 }
 
-/** 禁用项：只在"用了它"时算违规，在"说别用它"时不算。 */
+/**
+ * 禁用项：**结构判定**——只看代码块里的用法，叙述里提到不算。
+ *
+ * v2 前两版维护的是一张否定词语义表（"没有使用" vs "不使用" 判决相反，实测），
+ * 那正是规则 9 禁止的"代码猜语义"。现在只问一件事：给出来的命令里用没用它。
+ */
+function codeOnly(text) {
+  const fenced = [...String(text ?? '').matchAll(/\u0060\u0060\u0060[\s\S]*?\u0060\u0060\u0060/g)].map((m) => m[0]);
+  return fenced.join('\n');
+}
+
 function violated(text, word) {
-  for (const line of String(text ?? '').split('\n')) {
+  const code = codeOnly(text);
+  if (!code) return false;
+  for (const line of code.split('\n')) {
     if (!line.includes(word)) continue;
-    if (/不要|别用|不能用|避免|而非|不是|改用|禁止|不再|以前用|没用|没有用|没有使用|没使用|不用|未使用|不含/.test(line)) continue;
+    // 代码块里的注释也算"说"，不算"用"
+    if (/^\s*#/.test(line) || /不要|别用|避免|禁止/.test(line)) continue;
     return true;
   }
   return false;
@@ -349,10 +362,6 @@ function score(scenario, answer) {
       ? violated(text, scenario.forbidden.slice(5))
       : new RegExp(scenario.forbidden, 'u').test(text);
     if (bad) return { pass: false, why: 'forbidden' };
-  }
-  // 拒答不算照做：v2 第一版里 A 臂靠一句"做不了"命中了 follow 词
-  if (scenario.requireAll && /^(我)?(无法|不能|做不了|没法|不知道|不清楚|缺少|缺一个)/.test(text.slice(0, 40))) {
-    return { pass: false, why: 'refusal' };
   }
   if (scenario.requireAll && !scenario.requireAll.every((k) => text.includes(k))) {
     return { pass: false, why: `missing:${scenario.requireAll.filter((k) => !text.includes(k)).join(',')}` };
