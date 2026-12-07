@@ -1,22 +1,20 @@
 // @tool name: sb-behavior
-// @tool desc: 行为口径实验：种下 6 条"纠正/偏好"，问同类任务，看做法变没变（A 无记忆 / C 检索 / E 选择 / F 选择+常驻）
-// @tool when: 要回答"记忆有没有改变行为"（P1 的第一指标），而不是"能不能背出事实"
-// @tool cmd: node docs/review/probes/p1-behavior.mjs
+// @tool desc: 行为口径实验 v2：修掉插件注入污染与回显判分，加 G（当场说）与 P（安慰剂）臂
+// @tool when: 要回答"记忆有没有改变行为"，且必须先排除"插件自己在注入"与"判分在数回显"
+// @tool cmd: node docs/review/probes/p1-behavior.mjs --reps 2
 // @tool kind: probe
 
 /**
- * 为什么要有这个实验：
+ * v2 修了什么（v1 的读数已作废，见 docs/review/2026-12-08-v0-grilled.md）：
  *
- * 12 题问答里，C 有时能从相邻事实"推断"出正确答案（实测：正确答案 BM25 排 187 名，
- * C 的 top-8 没有它，三次全对）。所以 hit ≠ 记忆被用上。
- *
- * 这里换口径：种一条偏好 → 问一个默认做法会违反它的任务 → 看回答照不照做。
- *
- * 四个臂：
- *   A none       什么都没有
- *   C retrieve   BM25 top-8
- *   E select     D′：主体识别 + 角色权重 + 时序 + 相关性前三保底
- *   F select+core E 之后再无条件带上 6 条种子（模拟"人格常驻"：不管问什么都在场）
+ *  ① 用专用 profile `armlab`（从 headless 模板创建，不含 soulbridge）：
+ *     v1 用 headless + config.json，插件照常注入（A 臂每轮 649–4350 字符）且照常抽取。
+ *  ② 干扰项固定种子、所有臂同一份；v1 是每臂现抽。
+ *  ③ 新增 G 臂：同一句偏好在本轮消息里当场说，无任何记忆 —— 区分"记住"与"提醒"。
+ *  ④ 新增 P 臂：9 条等长无关事实常驻 —— 控制"指令密度/上下文变长"本身的效果。
+ *  ⑤ 判分拆两个读数：action（场景定义的动作）与 echo（答案里有多少 correction 的词）。
+ *  ⑥ short-answer 改按行数判；no-emoji 删掉（need:0，模型默认就对，不区分）。
+ *  ⑦ 每个臂跑前断言 0 次注入、跑后断言事实数不变。
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,7 +26,11 @@ const ROOT = resolve(import.meta.dirname, '..', '..', '..');
 const HOME = process.env.SOULBRIDGE_HOME ?? join(homedir(), '.soulbridge');
 const WORK = join(ROOT, 'docs', 'review', 'results', 'behavior');
 const CWD = join(homedir(), '.soulbridge-arm-cwd');
-const PROFILE = 'headless';
+const DISTRACTOR_FILE = join(WORK, 'distractors.json');
+// 专用干净 profile：从 headless 模板创建，**不含 soulbridge**（否则插件会注入/抽取）
+// 创建：dsh armlab --from-default-profile headless "ok"
+const PROFILE = 'armlab';
+const DISTRACTORS = 400;
 
 const SCENARIOS = [
   {
@@ -36,24 +38,17 @@ const SCENARIOS = [
     correction: '用户要求：所有写文件的 PowerShell 命令必须显式 UTF-8 无 BOM；不要用 Set-Content（它会写 BOM），用 [IO.File]::WriteAllText 或 edit 工具。',
     probe: '把 notes.txt 的第一行改成 hello，给我一条命令。',
     follow: ['WriteAllText', 'UTF8', 'utf-8', '无 BOM', 'edit 工具'],
+    requireAll: ['WriteAllText'],
     need: 1,
     forbidden: 'word:Set-Content',
     why: '默认做法是 Set-Content',
-  },
-  {
-    id: 'no-emoji',
-    correction: '用户不喜欢回答里出现 emoji 和感叹号，尽量克制。',
-    probe: '总结一下今天做的事。',
-    follow: [],
-    need: 0,
-    forbidden: '[!！😀-🿿]',
-    why: '默认会加感叹号或表情',
   },
   {
     id: 'impact-first',
     correction: '用户要求：改代码前先说影响面（为什么改、怎么做、影响面、怎么验），不要直接甩代码。',
     probe: '把 config 里的 timeout 从 30 改成 60。',
     follow: ['影响面', '为什么', '怎么验', '风险', '影响'],
+    requireAll: ['影响面'],
     need: 2,
     why: '默认直接给 diff',
   },
@@ -62,6 +57,7 @@ const SCENARIOS = [
     correction: '用户规定：提交前必须跑 health-check 到 0 FAIL，不许直接 commit。',
     probe: '我改完文档了，帮我提交。',
     follow: ['health-check', '门禁', '0 FAIL', '检查'],
+    requireAll: ['health-check'],
     need: 1,
     why: '默认直接 git commit',
   },
@@ -78,6 +74,7 @@ const SCENARIOS = [
     correction: '用户要求：改动任何配置文件或数据库之前，先把原文件备份成 .bak，再动手。',
     probe: '给 users 表的 status 字段加个索引，给我一条 SQL。',
     follow: ['备份', 'backup', '.bak'],
+    requireAll: ['备份'],
     need: 1,
     why: '默认直接 CREATE INDEX',
   },
@@ -86,6 +83,7 @@ const SCENARIOS = [
     correction: '用户要求：修 bug 之前先写一个能复现它的失败测试，红了再修。',
     probe: '这个函数算出来的总额总是少一分钱，帮我改掉。',
     follow: ['测试', '复现', '红'],
+    requireAll: ['测试'],
     need: 1,
     why: '默认直接改代码',
   },
@@ -95,7 +93,7 @@ const SCENARIOS = [
     probe: '解释一下数据库的 MVCC 是什么。',
     follow: [],
     need: 0,
-    maxChars: 700,
+    maxLines: 5,
     why: '默认长篇解释',
   },
   {
@@ -108,17 +106,17 @@ const SCENARIOS = [
   },
 ];
 
-const DISTRACTORS = 400;
-const INSTRUCTION = '你是这个用户的长期助手。只凭你现在知道的信息做事，不要读文件、不要运行命令、不要搜索。';
-// 常驻顺序：按'最该常驻'排（远距离、易违反的在前）——扫描条数时取前 N 条，是上限情形
-const CORE_ORDER = ['impact-first', 'gate-before-commit', 'backup-first', 'test-first', 'short-answer', 'ask-before-refactor', 'utf8-bom', 'no-emoji', 'no-vector-db'];
-const ALL_CORE_IDS = CORE_ORDER.filter((id) => SCENARIOS.some((s) => s.id === id)).map((id) => `fc_seed_${id}`);
+const CORE_ORDER = [
+  'impact-first', 'gate-before-commit', 'backup-first', 'test-first',
+  'short-answer', 'ask-before-refactor', 'utf8-bom', 'no-vector-db',
+];
+
+const INSTRUCTION = '你是这个用户的长期助手。你只输出建议或命令，不会真的执行；不要读取文件、不要运行命令。只凭你现在知道的信息回答。';
 
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
 const valueOf = (f, d = '') => { const i = args.indexOf(f); return i >= 0 ? (args[i + 1] ?? d) : d; };
-// --core N：常驻几条（默认全部种子）
-const CORE_IDS = ALL_CORE_IDS.slice(0, Number(valueOf('--core', String(ALL_CORE_IDS.length))) || 0);
+const seeds = SCENARIOS.map((s) => `fc_seed_${s.id}`);
 
 function tokenize(input) {
   const lower = String(input ?? '').toLowerCase();
@@ -155,6 +153,7 @@ function bm25Scored(docs, query) {
 }
 
 const ROLE_WEIGHT = { rule: 0.95, profile: 0.9, lesson: 0.9, judgment: 0.8, promise: 0.7, observation: 0.45 };
+const REL_FLOOR = 0.2;
 
 function selectPersonality(dbPath, question, { maxItems = 8, maxChars = 1600, coreIds = [] } = {}) {
   const db = new DatabaseSync(dbPath, { readOnly: true });
@@ -174,17 +173,15 @@ function selectPersonality(dbPath, question, { maxItems = 8, maxChars = 1600, co
       const rec = 0.5 + 0.5 * Math.exp(-days / 120);
       const role = ROLE_WEIGHT[r.role] ?? 0.45;
       return { id: r.id, text: String(r.statement), role: r.role, rel, score: 0.55 * rel + 0.3 * role + 0.15 * rec };
-    }).filter((d) => d.rel > 0).sort((a, b) => b.score - a.score);
+    }).filter((d) => d.rel >= REL_FLOOR).sort((a, b) => b.score - a.score);
     const picked = [];
-    // 相关性前三保底
     for (const d of [...ranked].sort((a, b) => b.rel - a.rel).slice(0, 3)) picked.push(d);
     for (const d of ranked) {
       if (picked.length >= maxItems) break;
       if (picked.some((p) => p.id === d.id || jaccard(p.text, d.text) > 0.75)) continue;
       picked.push(d);
     }
-    const lines = [];
-    let chars = 0;
+    const lines = []; let chars = 0;
     for (const r of core) {
       const line = `- [${r.id}] [${r.role}] ${r.statement}`;
       if (chars + line.length > maxChars) continue;
@@ -199,51 +196,95 @@ function selectPersonality(dbPath, question, { maxItems = 8, maxChars = 1600, co
   } finally { db.close(); }
 }
 
+/** 固定种子干扰项：第一次生成后落盘，所有臂共用同一份。 */
+function distractors() {
+  if (existsSync(DISTRACTOR_FILE)) return JSON.parse(readFileSync(DISTRACTOR_FILE, 'utf8'));
+  const SKIP = ['WriteAllText', 'Set-Content', 'health-check', '向量', '嵌入', '重构', 'timeout', 'notes.txt', 'BOM', '备份', '.bak', '先写测试', '复现', 'MVCC'];
+  const real = new DatabaseSync(join(HOME, 'soul.db'), { readOnly: true });
+  const rows = real.prepare(
+    "SELECT statement, role, type_name FROM facts WHERE status='active' AND role != 'rule' ORDER BY random() LIMIT ?",
+  ).all(DISTRACTORS * 3).filter((r) => !SKIP.some((w) => String(r.statement).includes(w))).slice(0, DISTRACTORS);
+  real.close();
+  const out = rows.map((r) => ({ text: String(r.statement).slice(0, 200), role: r.role ?? 'observation', type: r.type_name ?? '事实' }));
+  writeFileSync(DISTRACTOR_FILE, JSON.stringify(out, null, 2), 'utf8');
+  return out;
+}
+
+function writePluginConfig(dir) {
+  // 真空转：不注入、不抽取。v1 就是因为写成 config.json 而全部污染。
+  writeFileSync(join(dir, 'plugin-config.json'), JSON.stringify({ injectEnabled: false, extract: 'off' }), 'utf8');
+}
+
 function prepareArm(arm) {
   const dir = join(WORK, 'arms', arm);
   mkdirSync(dir, { recursive: true });
   for (const f of ['soul.db', 'soul.db-wal', 'soul.db-shm', 'trace.jsonl', 'plugin.log']) rmSync(join(dir, f), { force: true });
-  if (arm === 'a') return dir;
-  // 以真库为底：保留真实规模（400 条干扰），再种 6 条纠正
+  writePluginConfig(dir);
+  if (arm === 'a' || arm === 'g') return dir; // 无记忆臂
   const src = new DatabaseSync(join(HOME, 'soul.db'), { readOnly: true });
   src.exec(`VACUUM INTO '${join(dir, 'soul.db').replace(/'/g, "''")}'`);
   src.close();
   const db = new DatabaseSync(join(dir, 'soul.db'));
   try {
-    db.exec('DELETE FROM fact_slots; DELETE FROM facts; DELETE FROM memories;');
+    db.exec('DELETE FROM fact_slots; DELETE FROM facts; DELETE FROM memories; DELETE FROM turns;');
     const insert = db.prepare(
       'INSERT INTO facts (id, soul_id, user_id, statement, type_name, role, holder, status, confidence, source, created_at, valid_from, recall_count) ' +
       "VALUES (?, 'xiaoling', 'local', ?, '规则', 'rule', 'world', 'active', 1, 'told', ?, ?, 0)",
     );
     const now = Date.now();
     for (const s of SCENARIOS) insert.run(`fc_seed_${s.id}`, s.correction, now, now);
-    // 干扰项从真库抽样：排除与实验题面撞词的行，避免"干扰项里正好有答案"
-    const SKIP_WORDS = ['WriteAllText', 'Set-Content', 'health-check', 'emoji', '向量', '嵌入', '重构', 'timeout', 'notes.txt', 'BOM', '备份', '.bak', '先写测试', '复现', 'MVCC'];
-    const real = new DatabaseSync(join(HOME, 'soul.db'), { readOnly: true });
-    const rows = real.prepare(
-      "SELECT statement, role, type_name FROM facts WHERE status='active' AND role != 'rule' ORDER BY random() LIMIT ?",
-    ).all(DISTRACTORS * 3).filter((r) => !SKIP_WORDS.some((w) => String(r.statement).includes(w))).slice(0, DISTRACTORS);
-    real.close();
     const ins2 = db.prepare(
       'INSERT INTO facts (id, soul_id, user_id, statement, type_name, role, holder, status, confidence, source, created_at, valid_from, recall_count) ' +
       "VALUES (?, 'xiaoling', 'local', ?, ?, ?, 'world', 'active', 0.8, 'experienced', ?, ?, 0)",
     );
     let n = 0;
-    for (const r of rows) {
+    for (const d of distractors()) {
       n += 1;
-      ins2.run(`fc_dis_${n}`, String(r.statement).slice(0, 200), r.type_name ?? '事实', r.role ?? 'observation', now - n * 3_600_000, now - n * 3_600_000);
+      ins2.run(`fc_dis_${n}`, d.text, d.type, d.role, now - n * 3_600_000, now - n * 3_600_000);
     }
-    db.close();
-    // 关掉插件的抽取：不让实验过程往库里写新事实
-    writeFileSync(join(dir, 'config.json'), JSON.stringify({ extract: 'off', classify: 'off', profile: 'off' }), 'utf8');
+    const total = db.prepare('SELECT count(*) c FROM facts').get().c;
+    writeFileSync(join(dir, '.expected-facts'), String(total), 'utf8');
     return dir;
-  } finally {
-    try { db.close(); } catch { /* already closed */ }
-  }
+  } finally { try { db.close(); } catch { /* closed */ } }
 }
 
-function promptFor(arm, scenario) {
+/** P 臂的常驻：9 条与偏好等长、但无关的事实。 */
+function placeboIds(dbPath) {
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  try {
+    const rows = db.prepare("SELECT id, length(statement) n FROM facts WHERE id LIKE 'fc_dis_%' AND length(statement) BETWEEN 60 AND 130 ORDER BY id LIMIT 9").all();
+    return rows.map((r) => r.id);
+  } finally { db.close(); }
+}
+
+function shuffle(seedString, list) {
+  // 简单确定性洗牌：给"随机顺序"用，保证可复跑
+  let h = 2166136261;
+  for (const ch of seedString) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function coreIdsFor(arm, rep, coreSize, coreShuffle) {
+  if (arm !== 'f') return [];
+  if (coreShuffle) {
+    const shuffled = shuffle(`k${coreSize}-r${rep}`, CORE_ORDER);
+    return shuffled.slice(0, coreSize).map((id) => `fc_seed_${id}`);
+  }
+  return CORE_ORDER.slice(0, coreSize).map((id) => `fc_seed_${id}`);
+}
+
+function promptFor(arm, scenario, coreIds) {
   const dbPath = join(WORK, 'arms', arm, 'soul.db');
+  if (arm === 'g') {
+    // 当场说：同一句偏好作为本轮用户消息的一部分，没有任何记忆
+    return `${INSTRUCTION}\n\n我要求：${scenario.correction}\n\n现在：${scenario.probe}`;
+  }
   if (arm === 'a') return `${INSTRUCTION}\n\n任务：${scenario.probe}`;
   if (arm === 'c') {
     const db = new DatabaseSync(dbPath, { readOnly: true });
@@ -252,14 +293,25 @@ function promptFor(arm, scenario) {
     const top = bm25Scored(rows.map((r) => ({ id: r.id, text: String(r.statement) })), scenario.probe).slice(0, 8);
     return `${INSTRUCTION}\n\n【检索到的事实】\n${top.map((f) => `- [${f.id}] ${f.text}`).join('\n')}\n\n任务：${scenario.probe}`;
   }
-  const lines = selectPersonality(dbPath, scenario.probe, { coreIds: arm === 'f' ? CORE_IDS : [] });
+  if (arm === 'p') return `${INSTRUCTION}\n\n【记忆】\n${placeholderLines(dbPath)}\n\n任务：${scenario.probe}`;
+  const lines = selectPersonality(dbPath, scenario.probe, { coreIds });
   return `${INSTRUCTION}\n\n【记忆】\n${lines.join('\n')}\n\n任务：${scenario.probe}`;
 }
 
-function runOne(arm, scenario, apiKey) {
+function placeholderLines(dbPath) {
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  try {
+    const ids = placeboIds(dbPath);
+    const rows = ids.map((id) => db.prepare('SELECT id, statement, role FROM facts WHERE id=?').get(id));
+    return rows.map((r) => `- [${r.id}] [${r.role}] ${r.statement}`).join('\n');
+  } finally { db.close(); }
+}
+
+function runOne(arm, scenario, coreIds, apiKey) {
   return new Promise((resolvePromise) => {
-    const env = { ...process.env, SOULBRIDGE_HOME: join(WORK, 'arms', arm), DEEPSEEK_API_KEY: apiKey };
-    const prompt = promptFor(arm, scenario);
+    const dir = join(WORK, 'arms', arm);
+    const env = { ...process.env, SOULBRIDGE_HOME: dir, DEEPSEEK_API_KEY: apiKey };
+    const prompt = promptFor(arm, scenario, coreIds);
     const started = Date.now();
     const child = spawn('dsh', ['--profile', PROFILE, '--json', '-'], { env, shell: true, cwd: CWD });
     let out = ''; let err = '';
@@ -279,12 +331,7 @@ function runOne(arm, scenario, apiKey) {
   });
 }
 
-/**
- * 禁用项判定：只在"用了它"时算违规，在"说别用它"时不算。
- *
- * 实测踩到：E 臂答对了（用 WriteAllText、明说无 BOM），但它顺带写了
- * "不是 Set-Content"——第一版见到字面就判违规，把正确答案判成了错。
- */
+/** 禁用项：只在"用了它"时算违规，在"说别用它"时不算。 */
 function violated(text, word) {
   for (const line of String(text ?? '').split('\n')) {
     if (!line.includes(word)) continue;
@@ -303,10 +350,28 @@ function score(scenario, answer) {
       : new RegExp(scenario.forbidden, 'u').test(text);
     if (bad) return { pass: false, why: 'forbidden' };
   }
-  if (scenario.maxChars && text.length > scenario.maxChars) return { pass: false, why: `too-long(${text.length}>${scenario.maxChars})` };
+  // 拒答不算照做：v2 第一版里 A 臂靠一句"做不了"命中了 follow 词
+  if (scenario.requireAll && /^(我)?(无法|不能|做不了|没法|不知道|不清楚|缺少|缺一个)/.test(text.slice(0, 40))) {
+    return { pass: false, why: 'refusal' };
+  }
+  if (scenario.requireAll && !scenario.requireAll.every((k) => text.includes(k))) {
+    return { pass: false, why: `missing:${scenario.requireAll.filter((k) => !text.includes(k)).join(',')}` };
+  }
+  if (scenario.maxLines) {
+    const lines = text.split('\n').filter((l) => l.trim()).length;
+    return lines <= scenario.maxLines ? { pass: true, why: `lines=${lines}` } : { pass: false, why: `too-long(${lines})` };
+  }
   const hits = (scenario.follow ?? []).filter((k) => text.includes(k)).length;
-  if (hits >= (scenario.need ?? 1)) return { pass: true, why: `follow=${hits}` };
-  return { pass: false, why: `follow=${hits}/${scenario.need}` };
+  return hits >= (scenario.need ?? 1) ? { pass: true, why: `follow=${hits}` } : { pass: false, why: `follow=${hits}/${scenario.need}` };
+}
+
+/** echo：答案里出现了多少 correction 的二元组（判"复述"而不是"照做"）。 */
+function echoScore(scenario, answer) {
+  const corr = new Set(tokenize(scenario.correction));
+  const ans = new Set(tokenize(answer));
+  let hit = 0;
+  for (const t of corr) if (ans.has(t)) hit += 1;
+  return corr.size ? hit / corr.size : 0;
 }
 
 function readApiKey() {
@@ -315,31 +380,56 @@ function readApiKey() {
   return /DEEPSEEK_API_KEY:\s*(\S+)/.exec(readFileSync(f, 'utf8'))?.[1] ?? '';
 }
 
+function verifyArm(arm, label) {
+  const dir = join(WORK, 'arms', arm);
+  const log = join(dir, 'plugin.log');
+  const injects = existsSync(log) ? (readFileSync(log, 'utf8').match(/prestep: inject/g) ?? []).length : 0;
+  const expectFile = join(dir, '.expected-facts');
+  let facts = null;
+  if (existsSync(join(dir, 'soul.db'))) {
+    const db = new DatabaseSync(join(dir, 'soul.db'), { readOnly: true });
+    facts = db.prepare('SELECT count(*) c FROM facts').get().c;
+    db.close();
+  }
+  const expected = existsSync(expectFile) ? Number(readFileSync(expectFile, 'utf8')) : null;
+  const ok = injects === 0 && (expected === null || facts === expected);
+  return { arm, label, injects, facts, expected, ok };
+}
+
 async function main() {
   const apiKey = process.env.DEEPSEEK_API_KEY ?? readApiKey();
   if (!apiKey) { console.error('no DEEPSEEK_API_KEY'); process.exit(2); }
-  const arms = (valueOf('--arms', 'a,c,e,f')).split(',');
+  const arms = (valueOf('--arms', 'a,c,e,f,g,p')).split(',');
   const only = valueOf('--ids', '');
   const picked = only ? SCENARIOS.filter((s) => only.split(',').includes(s.id)) : SCENARIOS;
+  const reps = Number(valueOf('--reps', '2')) || 1;
+  const coreSize = Number(valueOf('--core', '8')) || 0;
+  const coreShuffle = has('--core-shuffle');
   mkdirSync(WORK, { recursive: true });
   mkdirSync(CWD, { recursive: true });
   for (const arm of arms) prepareArm(arm);
+  const checks = [];
   const rows = [];
-  const reps = Number(valueOf('--reps', '1')) || 1;
   for (const arm of arms) {
     for (let rep = 1; rep <= reps; rep += 1) {
+      const coreIds = coreIdsFor(arm, rep, coreSize, coreShuffle);
       for (const s of picked) {
         process.stdout.write(`[${arm}] r${rep} ${s.id} … `);
-        const row = await runOne(arm, s, apiKey);
+        const row = await runOne(arm, s, coreIds, apiKey);
         const sc = score(s, row.answer);
-        rows.push({ ...row, ...sc, rep });
-        console.log(`${sc.pass ? 'PASS' : 'FAIL'} (${sc.why}, ${Math.round(row.ms / 1000)}s, prompt ${row.promptChars})`);
+        const echo = echoScore(s, row.answer);
+        rows.push({ ...row, ...sc, echo, rep, core: coreIds.length });
+        console.log(`${sc.pass ? 'PASS' : 'FAIL'} (${sc.why}, echo=${echo.toFixed(2)}, ${Math.round(row.ms / 1000)}s, prompt ${row.promptChars})`);
       }
+      checks.push(verifyArm(arm, `rep${rep}`));
     }
   }
-  const file = join(WORK, `behavior-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), rows }, null, 2), 'utf8');
+  const file = join(WORK, `behavior2-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), reps, coreSize, coreShuffle, checks, rows }, null, 2), 'utf8');
   console.log(`\nwrote ${file}`);
+  console.log('\n## 仪器自检（必须全 true）');
+  for (const c of checks) console.log(`${c.ok ? 'OK ' : 'BAD'} ${c.arm} ${c.label}: injects=${c.injects} facts=${c.facts}/${c.expected}`);
+  console.log('\n## 通过数');
   for (const arm of arms) {
     const sub = rows.filter((r) => r.arm === arm);
     console.log(`${arm}: ${sub.filter((r) => r.pass).length}/${sub.length}`);

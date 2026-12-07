@@ -1,0 +1,2002 @@
+[
+  {
+    "text": "koi 提交 4301380 修正文档漂移：接手须知不再写 P4-b 待办，plugin-architecture.md 两处 P4-b 未做改为已完成",
+    "role": "observation",
+    "type": "修复"
+  },
+  {
+    "text": "小灵在 2026-11-29 确认 aowu 的 JNI_ERR 根因是缓存的引导 jar 过期一代（旧 jar 缺 NativeAmns 类），不是壳拒绝宿主",
+    "role": "judgment",
+    "type": "根因判断"
+  },
+  {
+    "text": "2026-11-17 检查时 0.0.128 生效后 extract=0、新事实=0，15:57⑤ 的 quality 复测尚未到货",
+    "role": "observation",
+    "type": "观测"
+  },
+  {
+    "text": "助手倾向冲突取代先用方案 A（抽取行显式写操作=取代 id），观察数据后再定方案 B",
+    "role": "observation",
+    "type": "倾向"
+  },
+  {
+    "text": "把脚本用工具统一登记成清单按需查用，避免重写或忘记已有脚本",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "不做网盘配置，cookie 走各源配置中心",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "小灵在 2026-12-07 把注入审计提交到 soulbridge 480bc16 与插件 870d5d6",
+    "role": "observation",
+    "type": "提交"
+  },
+  {
+    "text": "vivo V2024A 安装 v0.29 被拒是 vivo 安装器超级守护风险检测所致而非安卓原生校验，小灵手动勾选「已了解应用的风险检测结果」后安装成功",
+    "role": "observation",
+    "type": "安装结论"
+  },
+  {
+    "text": "小灵在桌面放了 4-装驱动前准备.bat，运行后会创建「装显卡驱动前」还原点并给 Defender 加 D:\\git-workspace、E:\\dev 等排除项",
+    "role": "observation",
+    "type": "脚本准备"
+  },
+  {
+    "text": "小灵要求 vibe-lens 的每条克隆给出涉及两边的文件、行区间、真实行数与可 grep 的锚点",
+    "role": "observation",
+    "type": "需求"
+  },
+  {
+    "text": "小灵在首注入实验的新会话轨迹中看到 soul_detail 连续 4 次因 value is not lossless JSON 失败",
+    "role": "observation",
+    "type": "故障现象"
+  },
+  {
+    "text": "FlyTV 打上补丁1 后 Init.context() 从 null 变成真对象、moyu 站点加载成功，但 home 仍返回 hostAdmission pending，说明 Init.context() 不是准入闸",
+    "role": "observation",
+    "type": "实验结论"
+  },
+  {
+    "text": "小灵在 2026-11-29 认为“方案必须列反对意见”应并进规则50，而非上轮说的规则46",
+    "role": "judgment",
+    "type": "规则归并"
+  },
+  {
+    "text": "vibe-lens 的规则库为 JSON 数组时抛 AttributeError traceback，不是人话错误",
+    "role": "observation",
+    "type": "错误处理缺陷"
+  },
+  {
+    "text": "小灵承诺按先写会红的判据、再改机制、清存量、钉注入判据的顺序推进方案 A",
+    "role": "promise",
+    "type": "承诺"
+  },
+  {
+    "text": "AinanPlayer 目前没有 TV 版，Android 内测版只适配 Pad UI",
+    "role": "observation",
+    "type": "客户端适配"
+  },
+  {
+    "text": "助手认为今晚的产出只是零件堆叠，soul 本身没有在场",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "LibreTV 离线下载分片并发 8、单片 3 重试、用 Cache Storage 断点、AES-128 走 WebCrypto、TS 直拼或用 mux.js 转封装成 MP4",
+    "role": "observation",
+    "type": "离线下载"
+  },
+  {
+    "text": "小灵在 2026-11-24 将 v0.33 装到 vivo V2024A，用 koi://play 深链播放《敦煌英雄》第 1 集，进度 00:06→01:12 且解码器启动无崩溃",
+    "role": "observation",
+    "type": "测试结果"
+  },
+  {
+    "text": "助手在 2026-11-06 验收 §8 第 2 行通过：第 2 轮注入含旧段事实 fc_mw45r3vw_e，handoff:false",
+    "role": "observation",
+    "type": "验收"
+  },
+  {
+    "text": "小灵在 2026-11-29 判断 awenc 加固壳不是 JVM 或 Dalvik，不能执行外部递进来的 jar 或 Java 类",
+    "role": "judgment",
+    "type": "能力判断"
+  },
+  {
+    "text": "小灵下载 LOL 的 WeGame 安装器 3.11.28.2025 到 D:\\电脑档案\\软件，签名验证通过并建桌面快捷方式",
+    "role": "observation",
+    "type": "软件下载"
+  },
+  {
+    "text": "BbkqLive 的 m3u8.html 真回 HTML，首字节 efbbbf3c 即 <!DOCTYPE，必须按内容判形态",
+    "role": "observation",
+    "type": "判据缺陷"
+  },
+  {
+    "text": "新一代 awdm-v8.so 配老引导 jar 时 NativeAmns 不在类定义表里，注册指纹退出码 1；换新 jar 22,859 B 后退出码 0",
+    "role": "observation",
+    "type": "实测"
+  },
+  {
+    "text": "助手判定 scripts/billing.mjs 放错位置，算钱属于平台账单、与记忆层无关，应搬到插件仓库",
+    "role": "observation",
+    "type": "文件归属判断"
+  },
+  {
+    "text": "自写 rule 源更方便时，不必兼容别人的源",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "截至 2026-11-28 对话结束，插件化 P2 的四个提交 81c07d4、c8413d8、2373a8b、9b0b081 尚未推送到 origin，工作树干净",
+    "role": "observation",
+    "type": "状态"
+  },
+  {
+    "text": "截至 2026-11-29，aowu 的自杀没有被证明驯服，包括 MisaTV；aowu 类站点在它里面能否出列表仍无证据。",
+    "role": "judgment",
+    "type": "未验结论"
+  },
+  {
+    "text": "小灵在 2026-12-04 决定 HLS 分片和密钥用令牌内序号表示（/stream/<token>/part/<i>），因为一集实测 334 段，每段签令牌会占满 512 条上限",
+    "role": "judgment",
+    "type": "设计决定"
+  },
+  {
+    "text": "主张推倒重来，从自己构想查文献自上而下落地而非局部完成",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "soulkernel-rs 和 dsh-plugin-win32-desktop 不是 git 仓库，2026-12-01 的工具清单改动只在磁盘上，没有提交",
+    "role": "observation",
+    "type": "仓库状态"
+  },
+  {
+    "text": "Koi 的 ui/lib/src/core/ 目前没有 quark/115/baidu 任何网盘客户端实现",
+    "role": "observation",
+    "type": "项目状态"
+  },
+  {
+    "text": "尧蔺那条视频已下载并解析到 D:\\Media\\Ref\\燃尽20亿token后，我的大肥鱼像人得可怕，含 mp4、srt、逐字稿、52 帧关键帧、内容分析与 PDF",
+    "role": "observation",
+    "type": "视频解析产出"
+  },
+  {
+    "text": "小灵对 i7-7700HQ 做了 2 线程 45 秒压力测试，全程频率稳在 3.5GHz 上下，没掉到 2.8GHz 基础频率",
+    "role": "observation",
+    "type": "压力测试"
+  },
+  {
+    "text": "三次 iroh 配对窗口（22:19:48 / 22:25:45 / 22:28:33）打开后没有任何客户端流量，两台设备的设备库都为空",
+    "role": "observation",
+    "type": "连接状态"
+  },
+  {
+    "text": "soulbridge 插件把模型价格写死成 DeepSeek 离峰价 ¥0.02/¥1，切换模型或 provider 后提醒里的每轮成本会失真",
+    "role": "judgment",
+    "type": "硬编码价格"
+  },
+  {
+    "text": "用户认为 84 个站点的适配代码随 jar 下载、应直接运行，不该由我们重写",
+    "role": "observation",
+    "type": "判断"
+  },
+  {
+    "text": "小灵在 GitHub 找到 MisaTV：GPL-3.0 的 Flutter 桌面项目，以 Windows x64 为主目标，用 JRE 17、dex2jar、8 个 shim 与 unidbg 0.9.9 原生跑 jar 蜘蛛",
+    "role": "observation",
+    "type": "发现"
+  },
+  {
+    "text": "现有代码用 status !== 'superseded' 判断事实生效，直接迁移会让 50 条 retracted 事实重新参与注入",
+    "role": "observation",
+    "type": "技术风险"
+  },
+  {
+    "text": "虎斑网盘站 2026-12-05 各分类都没有第二页，用户发现后报告",
+    "role": "observation",
+    "type": "站点缺陷"
+  },
+  {
+    "text": "低严重度发现：纠正链接对同文多轮 fail-open（上限 10）、存量入队同步写约 1.4 秒并产生 95 行 queue backlog 日志、limit 1000/2000 静默截断",
+    "role": "observation",
+    "type": "缺陷"
+  },
+  {
+    "text": "小灵查证用户的 wex 配置里 98 个站全是 nodejs_ 型，猫影视同生态有对应的 JS 版",
+    "role": "observation",
+    "type": "配置构成"
+  },
+  {
+    "text": "小灵在 2026-11-29 实测 soulbridge 门禁为 0 FAIL、20 WARN、27 PASS，耗时 23.3 秒，含两条 steering 检查",
+    "role": "observation",
+    "type": "门禁结果"
+  },
+  {
+    "text": "jvm-host 垫片已能把 moyu 的 home 和 detail 跑出真数据，缺 native 的配置解密与凭据真值",
+    "role": "observation",
+    "type": "项目状态"
+  },
+  {
+    "text": "以后C盘只放不得不用到C盘的数据，其他的根据需求，看放到E盘还是D盘",
+    "role": "observation",
+    "type": "教训"
+  },
+  {
+    "text": "小灵在 2026-11-25 把 E:\\Tools\\clean-disk.ps1 的回收站清理范围扩到 C/D/E，并新增 Quark 与 Firefox 缓存清理",
+    "role": "observation",
+    "type": "脚本功能"
+  },
+  {
+    "text": "小灵从用户第二张截图读出 10 个 UI 问题并在 v0.4 全部修掉，根因是顶栏缺 SafeArea、设置页嵌套 AppBar 双吃状态栏、空态没有下一步，提交 1d94b63",
+    "role": "observation",
+    "type": "缺陷修复"
+  },
+  {
+    "text": "opencode-go 路由 35 轮实测驱逐率 23.5%，P_EVICT=0.29 对它刚好",
+    "role": "observation",
+    "type": "实测驱逐率"
+  },
+  {
+    "text": "koi 的 csp_drive_route_check.dart 文件头写 12 条判据，实际 24 条 check 且实跑 24 条全绿",
+    "role": "observation",
+    "type": "文档数字不符"
+  },
+  {
+    "text": "小灵在 2026-11-26 提交 0ebd3e7，门禁四条全绿，双端编译与证据体检也绿",
+    "role": "observation",
+    "type": "提交与门禁"
+  },
+  {
+    "text": "StudyOnTV 是让孩子答题解锁屏幕时间的 Android 管控 App，全部跑在设备本地，无服务器、无账号",
+    "role": "observation",
+    "type": "项目定位"
+  },
+  {
+    "text": "用户在 2026-12-04 同意采用单一播放地址出口路线，并接受外链与系统播放器也走同一出口",
+    "role": "judgment",
+    "type": "架构决定"
+  },
+  {
+    "text": "201 条规则中关于用户的只有 10 族 13 条（约 300 token/轮），怎么做事 43 族 99 条",
+    "role": "observation",
+    "type": "实验发现"
+  },
+  {
+    "text": "小灵判断线路为空的原因不是 Go 代理，而是现抓的两份 Wogg 详情页都是维护中变体，module-play-list 出现 0 次",
+    "role": "judgment",
+    "type": "归因"
+  },
+  {
+    "text": "两个仓库的 tag 触发 release.yml 再经 npm Trusted Publishing 的发布链路已验证通过，发一次版本只需提交、CI 绿后推一个 tag",
+    "role": "observation",
+    "type": "发版流程"
+  },
+  {
+    "text": "小灵在 2026-11-19 给 Koi 详情页失败路径补了同名片接棒面板，空详情可列出能播该片的其他源",
+    "role": "observation",
+    "type": "实现"
+  },
+  {
+    "text": "小灵在 2026-11-26 把跨仓库 steering 同源校验提交为 b1dc015 并推送",
+    "role": "observation",
+    "type": "提交"
+  },
+  {
+    "text": "助手在 2026-11-03 重启了服务，pre-step 注入已从 mem_ 前缀切换为 tp_ 前缀，切换生效",
+    "role": "observation",
+    "type": "部署变更"
+  },
+  {
+    "text": "2026-11-16，soulbridge 提交 9fccf2f 已推送，包含密度线放宽到 ≤3 和情绪比率转观察",
+    "role": "observation",
+    "type": "代码提交"
+  },
+  {
+    "text": "koi 的 import_client_smoke.dart 与 s4_smoke.dart 仍被 verify/import-smoke.mjs 和 verify/s4-switch.mjs spawn，因此契约 kind 标为 verify 而非 hist",
+    "role": "judgment",
+    "type": "kind 归属判定"
+  },
+  {
+    "text": "因她说初识心动，送她刻“只如初见”的私人印章",
+    "role": "observation",
+    "type": "事实"
+  },
+  {
+    "text": "她曾思考我们的关系能否让她把我介绍给未来男友",
+    "role": "observation",
+    "type": "事实"
+  },
+  {
+    "text": "TestHub 的性能测试结果由平台合并各节点回传的原始 JTL 样本，而不是合并各节点算好的统计量",
+    "role": "observation",
+    "type": "产品设计"
+  },
+  {
+    "text": "koi 提交 0c99990 实跑 player_backend_check 30、play_page_backend_check 15、dart analyze 与 flutter analyze 无问题、run-gates 四条 PASS",
+    "role": "observation",
+    "type": "测试结果"
+  },
+  {
+    "text": "2026-11-01 至 2026-11-04 的账单合计 ¥100.22，共 6,028 次请求，平均 ¥0.0166/次",
+    "role": "observation",
+    "type": "成本统计"
+  },
+  {
+    "text": "小灵把 tvbox_parser 从手机引擎目录移到 core/parsers/，测试改名为 core_parsers_check",
+    "role": "observation",
+    "type": "代码归位"
+  },
+  {
+    "text": "小灵判断画像合并是从零重写而非更新的根因：runProfileStep 只喂本批新判断不传维度现值，applyProfileMerge 只退役本批，合并出的行被标记后不再参与合并",
+    "role": "judgment",
+    "type": "缺陷根因"
+  },
+  {
+    "text": "vibe-lens 对只有 pubspec.yaml、没有 lib/ 的纯 bin 命令行包会打印“这个仓里没有 Dart 包”，该说法不实",
+    "role": "observation",
+    "type": "错误提示"
+  },
+  {
+    "text": "在线索归属改造上，用户不喜欢截断这种方式，并采纳方案A：继续时允许模型可选更新线索主题，同时记录模型线索行的 present/absent/invalid 状态",
+    "role": "judgment",
+    "type": "结论"
+  },
+  {
+    "text": "DSH 数据在 2026-11-23 23:45 从 D 盘迁到 E 盘完成，到 2026-11-24 已稳定运行 13 小时",
+    "role": "observation",
+    "type": "数据迁移"
+  },
+  {
+    "text": "主张 Koi 分层解耦，层间用同一套契约通信",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "小灵为 v0.6 加了 error_message_check 10 条与 default_site_check 4 条测试并挂进 compile-check",
+    "role": "observation",
+    "type": "测试覆盖"
+  },
+  {
+    "text": "用户 2026-11-21 不在家，希望把 Koi 安卓安装包传到自己的夸克网盘，好在手机上直接下载安装",
+    "role": "observation",
+    "type": "需求"
+  },
+  {
+    "text": "索引句失败的处置写死两支：认不出就重写索引句、目录保留；不想查就拆掉目录、进阶段 2",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "用户曾定下“取数权从代码交给模型、按需读取”的设计主张，但 23 小时窗口内 0 次调用使该主张缺乏证据支持",
+    "role": "judgment",
+    "type": "设计主张"
+  },
+  {
+    "text": "调度修复 plugin 0.0.101 要等 15:26:59 的重启生效后才上线，重启任务当前仍在等待",
+    "role": "observation",
+    "type": "部署状态"
+  },
+  {
+    "text": "AinanPlayer 开发者 2026-11-02 在 Issue #14 表示 TVBox 源无法修复，目前仅适配二小",
+    "role": "observation",
+    "type": "官方表态"
+  },
+  {
+    "text": "小灵在 2026-12-03 报 koi 当前扫描为 103 个 dart 文件、入口可达 102、仅测试引用 1、克隆簇 6、结构标识待处理 4 个环、已认领 4 个枢纽",
+    "role": "observation",
+    "type": "扫描结果"
+  },
+  {
+    "text": "koi 的 detail_page.dart 与 diagnose_page.dart 重复了页面加载骨架",
+    "role": "observation",
+    "type": "重复代码"
+  },
+  {
+    "text": "助手判断教训应作为独立类别并考虑 scope 与衰减，但 MVP1 期间先不新增字段，继续沿用 strategy+importance=10 进锚点的临时做法",
+    "role": "judgment",
+    "type": "结论"
+  },
+  {
+    "text": "Inspiron 5577 内部有两个硬盘位：M.2 2280 NVMe 位被 128G 系统盘占用，2.5 英寸 SATA 位装的是 1TB 希捷机械盘（D 盘）",
+    "role": "observation",
+    "type": "硬件配置"
+  },
+  {
+    "text": "小灵在设计稿 §10-B 否掉“给画像也生成索引句”的方案，因为规则索引句为 605/605，画像原句平均 21 字（最长 78）本身已是索引句，再生成是冗余",
+    "role": "judgment",
+    "type": "方案否决"
+  },
+  {
+    "text": "woshinidie.jar 是普通 zip，内含 aowunnn.amns 3,852,487 B（首字节 44 3f c3 59，不是 dex）与 awdm-v7.so、awdm-v8.so",
+    "role": "observation",
+    "type": "文件结构"
+  },
+  {
+    "text": "小灵在 2026-11-15 验证 StudyOnTV 回桌面 15 秒后进程与前台服务 GateService 仍在，8099 管理面板可访问",
+    "role": "observation",
+    "type": "测试结果"
+  },
+  {
+    "text": "助手查到 valid_from_precision 在代码中有 4 处写入、1 处读取映射、0 处分支判断，没有任何代码根据它做决定",
+    "role": "observation",
+    "type": "字段消费者缺失"
+  },
+  {
+    "text": "小灵在 2026-12-03 判定 koi 的 6 个克隆簇里有 4 簇只是长得像、不是重复",
+    "role": "observation",
+    "type": "判定"
+  },
+  {
+    "text": "用户认为只取 1KB 不能证明视频能播，主张截图中间某一帧作为证据",
+    "role": "observation",
+    "type": "证据偏好"
+  },
+  {
+    "text": "缺口收缩改动验证通过：core 292 测试（+2）、插件 86、health 0 FAIL、review 门绿",
+    "role": "observation",
+    "type": "验证"
+  },
+  {
+    "text": "助手发现 facts() 不带 status 时默认返回 retracted 事实",
+    "role": "observation",
+    "type": "默认值风险"
+  },
+  {
+    "text": "助手判断这次改动只证明闭环，不证明 soulbridge 的能力",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "flytv-sync 是 FlyTV 的 Go 单文件同步服务，端口 26100，只同步观看进度、收藏和网盘 Key，不同步内容",
+    "role": "observation",
+    "type": "功能"
+  },
+  {
+    "text": "Guazi 的 sdapi.7wstgq6.com 在 2026-12-01 回 code -1 不存在的路由，接口路径变了",
+    "role": "observation",
+    "type": "站点接口变更"
+  },
+  {
+    "text": "用户的 Dell Inspiron 5577 内存为 16GB（8GB+8GB 双通道 DDR4-2400）",
+    "role": "observation",
+    "type": "硬件配置"
+  },
+  {
+    "text": "小灵在 2026-12-04 发现 SubscriptionInstaller.loadInstalled() 把 storageDir 里任何 .json 当订阅快照，pan-cookies.json 会被误认成没有站点的订阅，导致订阅列表非空、启动成功、引导导入不出现；修在装载器，导入判据 11→13",
+    "role": "judgment",
+    "type": "缺陷修复"
+  },
+  {
+    "text": "记忆库缺口现有 222 条处于 open 状态，没有关闭规则，从未关闭过任何一条",
+    "role": "observation",
+    "type": "系统缺陷"
+  },
+  {
+    "text": "小灵认为 FlyTV 是目前最有希望直接吃下 moyu/aowu 的 PC 客户端，但能否成功仍需实测",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "MisaTV 的加固壳支持包约 39MB，需要运行时下载，本机没有缓存",
+    "role": "observation",
+    "type": "依赖状态"
+  },
+  {
+    "text": "jar 里的持有类是 merge.A.u0，merge.A.C0306u0 是 jadx 对另一个 dex 版本的命名",
+    "role": "observation",
+    "type": "纠正"
+  },
+  {
+    "text": "小灵在 2026-12-03 补上同文件内重复的共变率，用 git log -L 按行区间取历史，提交 d745a02",
+    "role": "observation",
+    "type": "实现"
+  },
+  {
+    "text": "小灵把用户的桌面目录迁到 E:\\Desktop 并建立目录联接",
+    "role": "observation",
+    "type": "目录迁移"
+  },
+  {
+    "text": "用户 2026-12-05 质疑为什么 koi 要一次次适配站点而 OK影视 不需要，怀疑 koi 代码泛用性太差",
+    "role": "profile",
+    "type": "看法"
+  },
+  {
+    "text": "小灵指出取数预算是“每个上游请求 20 秒”而非“点开一次总共 20 秒”，详情页多个上游请求时总耗时会叠加",
+    "role": "observation",
+    "type": "局限"
+  },
+  {
+    "text": "Koi App 被切到后台后本机引擎会停，宿主进程仍在运行",
+    "role": "observation",
+    "type": "设计约束"
+  },
+  {
+    "text": "小灵在 2026-11-28 给 vibe-lens B2 页面加上点节点、点板块框、点威胁、点空白四处聚焦交互，并把布局从按跳数排长队改成按六板块拼盘，提交 5896c43",
+    "role": "observation",
+    "type": "界面交互"
+  },
+  {
+    "text": "小灵在 2026-12-04 发现网盘分享链在 passthrough 线路上 299 ms 就返回出口地址、一次未访问网盘，出口把 11,858 字节的“夸克网盘分享”HTML 当视频流透传",
+    "role": "judgment",
+    "type": "网页冒充视频"
+  },
+  {
+    "text": "用户笔记本的 Windows 更新活动时间为 8:00–17:00，17:00 到次日 8:00 是可能被自动重启的窗口",
+    "role": "observation",
+    "type": "系统配置"
+  },
+  {
+    "text": "桌面 290 站扫描中可播 38–43 站，已检查的 38 站均经代理取到真字节",
+    "role": "observation",
+    "type": "桌面扫描结果"
+  },
+  {
+    "text": "LibreTV 对 SSRF 不只校验 URL 字面量，还做 DNS Rebinding 防护（连接级 lookup 拦截）与同 host 并发闸门",
+    "role": "observation",
+    "type": "安全机制"
+  },
+  {
+    "text": "ADR 0034 通过线中每轮归属率 90% 刚压线通过，每 10 条关闭线索产出结论 0.3 条不通过",
+    "role": "observation",
+    "type": "验收结果"
+  },
+  {
+    "text": "小灵在 2026-11-27 指出旧路（局域网手机宿主）在 2026-11-26 已有画面级证据（连播 10:38 + ffmpeg 真帧），悬的只是本机宿主这条路的窗口像素",
+    "role": "observation",
+    "type": "证据边界"
+  },
+  {
+    "text": "小灵在 2026-11-27 实测 awenc 整场只读 JNI 表一次调用 GetEnv，未调用 FindClass 或 RegisterNatives，GetEnv 写回的 env 指针槽零次被读",
+    "role": "observation",
+    "type": "证据"
+  },
+  {
+    "text": "用户之前写过脚本检查",
+    "role": "observation",
+    "type": "事实"
+  },
+  {
+    "text": "跨端播放器项目的验证判据定为全量可用：moyu 111站和aowu 82站全部出内容且能播放",
+    "role": "judgment",
+    "type": "验收标准"
+  },
+  {
+    "text": "vibe-lens 的 README 用法说明补充产品版、已定型新脸、被否的 A/C 档案三者的区分及 #selftest 说明",
+    "role": "observation",
+    "type": "文档更新"
+  },
+  {
+    "text": "mutate_check.py 的三处变异分别是 M1 藏孤儿、M2 让 dead_b 回落成孤儿、M3 拆克隆，实测各自红在对应断言",
+    "role": "observation",
+    "type": "验证"
+  },
+  {
+    "text": "关掉未知来源安装安全设置后重试安装 v0.29，vivo V2024A 仍然拒绝安装",
+    "role": "observation",
+    "type": "安装失败"
+  },
+  {
+    "text": "助手在 2026-11-05 统计最近 200 条抽取中 35 条为 unit=1turn、2 条为 unit=46turns",
+    "role": "observation",
+    "type": "抽取统计"
+  },
+  {
+    "text": "用户 2026-12-03 播完一集后切下一集时遇到播放报错",
+    "role": "observation",
+    "type": "播放故障"
+  },
+  {
+    "text": "最近的提交为 31f79e0，说明为 docs(brief): requirements for an injection trace",
+    "role": "observation",
+    "type": "提交记录"
+  },
+  {
+    "text": "小灵在 2026-11-27 验证 DshWebHeartbeat 与 StudyOnTV-Watchdog 两个计划任务手动触发均返回 Result=0，2/5/10/20/35/50 秒六个采样点未出现 PowerShell 窗口，对照普通启动有窗口而 VBS 启动无窗口",
+    "role": "observation",
+    "type": "验证"
+  },
+  {
+    "text": "助手决定不凭感觉设计人物层，先去查文献了解人如何表征另一个人",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "小灵判断 soulbridge 自己门禁会全绿，但其模板副本缺少第 52 条规则，只有 --check-all 会报警",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "小灵查明 Koi 安卓站点点不开的根因是 release 构建 R8 压缩了类名，站方 jar 按 com.github.catvod.crawler.Spider 等名字找不到类",
+    "role": "judgment",
+    "type": "根因诊断"
+  },
+  {
+    "text": "2026-11-18 01:35 首个 flush 到达，extract 跑了 1 次并产生 3 条新事实",
+    "role": "observation",
+    "type": "事件"
+  },
+  {
+    "text": "verify/prebuilt-host.mjs 的绿②只要求 live[0]（GuaziLive）ok===true，另 3 站失败被归为站点/网络而不查 cause",
+    "role": "observation",
+    "type": "验收缺陷"
+  },
+  {
+    "text": "小灵 2026-12-06 在真窗口复验豆瓣分类页：四条 chip 为排序/类型/地区/年代，选类型=喜剧后网格换成喜剧那批、chip 变带勾并多出清空筛选",
+    "role": "observation",
+    "type": "验收"
+  },
+  {
+    "text": "DSH 提供 agent/pre-step、agent/request、llm/stream、tools/pre-execute、tools/execute、tools/post-execute 六个 waterfall；pre-execute 注入的文本下一次动手前才读到",
+    "role": "observation",
+    "type": "技术约束"
+  },
+  {
+    "text": "koi 的桌面版目前不能一键分发，兼容插件启动依赖仓库绝对路径和本机 JDK 17",
+    "role": "observation",
+    "type": "发布限制"
+  },
+  {
+    "text": "海信 55E52G 在 2026-11-15 19:13 非开机的运行中也掉过悬浮窗权限和无障碍服务",
+    "role": "observation",
+    "type": "权限重置"
+  },
+  {
+    "text": "unidbg 的 18 个 jar 共 38.8MB 当前位于 _scratch/misatv，不能算项目依赖",
+    "role": "observation",
+    "type": "依赖现状"
+  },
+  {
+    "text": "koi 的启动器把 -Dbridge.so 等参数无引号拼进 JAVA_TOOL_OPTIONS，路径含空格时 JVM 报 Unrecognized option",
+    "role": "observation",
+    "type": "启动失败"
+  },
+  {
+    "text": "soulbridge 事实溯源率 77%，194 条没有来源轮次，其中 profile 类 57 条全部无来源",
+    "role": "observation",
+    "type": "数据缺口"
+  },
+  {
+    "text": "PeekPili 是 Android APK，最新产物为 PeekPili_1.1.3_arm64-v8a_release.apk",
+    "role": "observation",
+    "type": "项目状态"
+  },
+  {
+    "text": "小灵认定 354 站里可播 77 是 x86_64 模拟器上的结果，FishGuard 的 ARM64 .so 装载不了，不能当用户手机上的数字",
+    "role": "observation",
+    "type": "结论边界"
+  },
+  {
+    "text": "小灵在 2026-11-27 建议优先追夸克线，认为一两小时能定位转存到取直链的断点，啃 Go 签名需一两天且可能白费",
+    "role": "judgment",
+    "type": "方案建议"
+  },
+  {
+    "text": "GitHub 间歇性拒绝 push，阻塞 core 0.0.112 与插件的发布，助手已挂每分钟一次的重试",
+    "role": "observation",
+    "type": "阻塞"
+  },
+  {
+    "text": "助手写好 see-code-lessons.md 并推送 7471e8e，文件标注「参考，当前不改实现」，列了六条可借鉴做法",
+    "role": "observation",
+    "type": "文档"
+  },
+  {
+    "text": "soulbridge 的 role 是闭集六值：observation、judgment、rule、profile、promise、lesson；不存在 fact，fact 是表名",
+    "role": "observation",
+    "type": "系统事实"
+  },
+  {
+    "text": "vibe-lens 的 AGENTS.md 内有一份通用模板副本，共 46 条且编号一致",
+    "role": "observation",
+    "type": "文档副本"
+  },
+  {
+    "text": "小灵推荐用户给 Inspiron 5577 换 1TB M.2 2280 NVMe 固态，首选致钛 TiPlus7100 或铠侠 SD10，并建议先做免费清理看腾出的 45G 够不够用再决定买不买",
+    "role": "judgment",
+    "type": "建议"
+  },
+  {
+    "text": "小灵承诺以后给用户看截图或证据图改用发文件接口，不再写 Markdown 图片语法",
+    "role": "promise",
+    "type": "承诺"
+  },
+  {
+    "text": "koi 的 emby-jellyfin-pixel.json 写 21:20:00，但文件 mtime 为 21:04–21:06，评审时系统时间 21:18:18",
+    "role": "observation",
+    "type": "时间戳错误"
+  },
+  {
+    "text": "小灵在 2026-11-29 承诺用户提供无线调试 IP:端口后，就连真机并先跑 MyCrypto 调用点的静态确认",
+    "role": "promise",
+    "type": "承诺"
+  },
+  {
+    "text": "审查发现网盘直连在生产路径没有入口：规则源 play 只有 passthrough/follow/drive 三种，现有四个源包全是前两种，没有任何源声明 drive",
+    "role": "judgment",
+    "type": "架构缺陷"
+  },
+  {
+    "text": "koi 的 P4 两半在 2026-11-29 都成立，mpv 与系统播放器外链后端的真机像素判据均为 6/6",
+    "role": "observation",
+    "type": "验证结果"
+  },
+  {
+    "text": "助手在 2026-11-05 实测 46turns 整线索抽取耗时 85 秒并产出 15 条事实",
+    "role": "observation",
+    "type": "性能实测"
+  },
+  {
+    "text": "助手分析本会话成本，发现驱逐全量重读占 42%（¥1.23），是最大开销，缓存命中只占 17%",
+    "role": "observation",
+    "type": "分析"
+  },
+  {
+    "text": "AirFlash 对睡眠、换 Wi-Fi、HomePod 重启的自动重连上限是 5 次，超过后需要手动点一次",
+    "role": "observation",
+    "type": "配置限制"
+  },
+  {
+    "text": "小灵决定在实验窗口期内不修改插件，等收窗后再修 soul_detail 的 undefined 返回问题",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "用户在 2026-11-26 提供无线调试信息 192.168.1.29:39525 和配对码 476639",
+    "role": "observation",
+    "type": "无线调试信息"
+  },
+  {
+    "text": "core 新增 config/domains.ts 后插件仓库 pnpm 快照缺该文件，测试报 Cannot find module，重装后 83 项测试全过",
+    "role": "observation",
+    "type": "依赖同步问题"
+  },
+  {
+    "text": "koi 的 ADR-0004 桌面宿主在 2026-11-26 已完成桌面端实际播放并连播通过 10 分钟，路径是电脑 Dart 引擎连局域网手机宿主 192.168.1.29:8711",
+    "role": "observation",
+    "type": "项目状态"
+  },
+  {
+    "text": "用户在 2026-11-28 说手机上的夸克片已经能播放了",
+    "role": "observation",
+    "type": "播放状态"
+  },
+  {
+    "text": "本地已有 FishGuard-v8.so（698,432 B，AArch64 PIE，JNI_OnLoad 存在）",
+    "role": "observation",
+    "type": "资产状态"
+  },
+  {
+    "text": "AiGua 在 r1336（13:39，host_gap 仍为 4）已 playable，属站点波动而非提交 6236ed5 的修复",
+    "role": "observation",
+    "type": "扫描结果"
+  },
+  {
+    "text": "视频作者做的是两套随经历变化的数值系统：情绪分两层（0–6 温度轴 + 最多 3 个可叠加的特殊情绪，带限速），德行十根互斥轴量程 −10 到 +10，也带限速",
+    "role": "observation",
+    "type": "视频内容"
+  },
+  {
+    "text": "助手提出的两类结构修法是：把提示词文本移出 TS 模板字符串、构建时生成为常量；加提交钩子扫 diff 的替换与编码痕迹",
+    "role": "observation",
+    "type": "方案"
+  },
+  {
+    "text": "Java 业务引擎缺 /api/action 分发、/api/play 丢线路名 line、/api/proxy 不做 16MB 有界 Range 分段，这三处只在手机 Dart 引擎修过",
+    "role": "observation",
+    "type": "实现缺口"
+  },
+  {
+    "text": "soulbridge 的 quality.mjs --days 30 跑出三条 FAIL：事实密度 3.86 条/轮（线 ≤3）、结论支持率 20%（线 ≥80%）、C6a 归纳 1.26（线 ≥5）",
+    "role": "observation",
+    "type": "质量门结果"
+  },
+  {
+    "text": "助手估算用户四天账单（¥99.86）中约 ¥22.6（23%）是高峰时段溢价",
+    "role": "observation",
+    "type": "分析"
+  },
+  {
+    "text": "小灵决定只从文章搬两条规则，不搬双人签字与 12 项强制蓝图，因为一人加 AI 的结构执行不了",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "小灵在 2026-12-07 重测 soulbridge 注入条数实验，cap8 与 capall 均 6/6，cap40 为 5/6，唯一 miss 是判词误判。",
+    "role": "observation",
+    "type": "实验"
+  },
+  {
+    "text": "state.md 核对时间更新为 2026-11-05 21:20，插件版本记为 0.0.119，接手须知与会话交接同步更新",
+    "role": "observation",
+    "type": "文档更新"
+  },
+  {
+    "text": "FlyTV 采用 MIT 许可证，FreeBox 采用 GPL-3.0 加 15 条补充协议，TVBox-for-Windows 采用 GPL v3",
+    "role": "observation",
+    "type": "许可证"
+  },
+  {
+    "text": "项目要做纯桌面，不关心屏幕",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "用户已为 host 配置 DshWebHost 计划任务、开机自启和重启脚本",
+    "role": "observation",
+    "type": "用户环境"
+  },
+  {
+    "text": "下一步按顺序做第 2 步人物状态，把某人的事实聚合成「她最近怎么样」，并让关心缺口挂在人身上",
+    "role": "judgment",
+    "type": "计划"
+  },
+  {
+    "text": "2026-11-23 清理后 C 盘可用空间从 13.9GB 增加到 53.3GB，已用率从 88% 降到 55%",
+    "role": "observation",
+    "type": "清理结果"
+  },
+  {
+    "text": "助手写 state.md 总结时又写出反引号加 n 的字面量，文档损坏检查在提交前报 FAIL，修完才提交",
+    "role": "observation",
+    "type": "事故"
+  },
+  {
+    "text": "小灵在2026-11-28把 vibe-lens B2 页面的快照改为直接内嵌对象、加入 window.onerror 运行时错误横幅，修复双重转义导致的空白并提交 31a6abd",
+    "role": "observation",
+    "type": "修复"
+  },
+  {
+    "text": "小灵在 2026-12-06 决定下一刀补垫片 Rect、RectF、Paint.getTextBounds，让蜘蛛的登录框能登记、webUrl 能亮起来",
+    "role": "judgment",
+    "type": "计划"
+  },
+  {
+    "text": "小灵判断豆瓣站只出推荐卡片、天生不带播放线路，点击后详情为空是它的工作方式而非故障",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "koi 的 P3-b 搬家经 diff -M 核实只改 import 行，rule_source_store.dart 为 R100 零变更，零行为变化成立",
+    "role": "observation",
+    "type": "验证结果"
+  },
+  {
+    "text": "小灵加文件级插桩验证，蜘蛛的 CookieManager.getCookie 一次都没被调用，外部无法把 cookie 注进它的加密凭据库",
+    "role": "judgment",
+    "type": "诊断结论"
+  },
+  {
+    "text": "soulbridge 通用模板的规则20与规则37重复了“样本不足写待验收”这一句",
+    "role": "observation",
+    "type": "规则重复"
+  },
+  {
+    "text": "webhtv 的 26 个脚本在 2026-12-01 全部补上统一 @tool 契约头，git diff 为 130 行新增、0 行删除",
+    "role": "observation",
+    "type": "补契约头"
+  },
+  {
+    "text": "用户在 2026-11-23 回家后把内存条加上，内存变为 8GB×2 共 16GB 双通道 DDR4-2400 并已生效",
+    "role": "observation",
+    "type": "硬件升级"
+  },
+  {
+    "text": "小灵提出用共变率（同时改到两文件的提交数除以改到任一文件的提交数）排序克隆，作为该不该抽的机器判据",
+    "role": "judgment",
+    "type": "建议"
+  },
+  {
+    "text": "看日志，记住保存模型原文",
+    "role": "observation",
+    "type": "事实"
+  },
+  {
+    "text": "演示域名 www.testhub.example 与 demo.example.com 属 IANA 保留域名，全程标注 DEMO DATA，不是真站点",
+    "role": "observation",
+    "type": "演示数据"
+  },
+  {
+    "text": "小灵不建议用户把开机密码发给小灵，因为密码会落进会话记录和日志",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "小灵在 2026-11-28 提交 2373a8b，完成 csp 出厂自动启动与第三方 jar 授权开关，并收口 c8413d8 评审的四条应修",
+    "role": "observation",
+    "type": "实现"
+  },
+  {
+    "text": "发布后发现补索引批次里模型若无视「规则",
+    "role": "observation",
+    "type": "」前缀会把已安置规则的触发条件改答，已加守卫保留原安置并计入 index-skipped，补发 0.0.131"
+  },
+  {
+    "text": "小灵打算在本地造一个假 JS bundle，实测 AinanPlayer 的爬虫下载链是否走得通",
+    "role": "promise",
+    "type": "计划"
+  },
+  {
+    "text": "小灵在 2026-12-04 把非影视菜单分成网盘查找、配置中心、内容榜单、非影视货四类；32 个 APP 后缀是同一站的 App 接入线。",
+    "role": "judgment",
+    "type": "菜单分类"
+  },
+  {
+    "text": "Inspiron 5577 的 M.2 位为 M.2 2280 NVMe、PCIe 3.0 通道，插 4.0 盘会向下兼容但跑不到标称速度，且整机只有一个 M.2 位",
+    "role": "observation",
+    "type": "硬件规格"
+  },
+  {
+    "text": "小灵在 2026-12-01 提交 6c17b31，把换代价实验与检查单落进证据和 tools/aowu-convert/README.md",
+    "role": "observation",
+    "type": "提交"
+  },
+  {
+    "text": "koi 在 2026-12-05 以并发 3 全量扫描 298 站约 198 秒：listed 106、entry 17、netdiskLibrary 15、needsAndroid 12、unknown 148、video 0",
+    "role": "observation",
+    "type": "扫描结果"
+  },
+  {
+    "text": "用户在 2026-11-18 选定 Flutter + media_kit 作为跨端播放器项目的 UI 技术栈",
+    "role": "judgment",
+    "type": "技术选型决定"
+  },
+  {
+    "text": "助手查到库里 76 条 valid_from_text 出现「记忆里」「后续」「最近这一小时」「现在」这类不是时间表达的值",
+    "role": "observation",
+    "type": "数据质量"
+  },
+  {
+    "text": "t43 的 609k 未命中是 76 次请求的正常新内容，不是重读前缀",
+    "role": "observation",
+    "type": "日志解释"
+  },
+  {
+    "text": "小灵在 2026-11-27 探明 awenc-v8.so 全模块只有 2 个 svc 指令，其中 module+0x308e4c 是 exit_group(0)，且在 JNI_OnLoad 中被真正执行",
+    "role": "observation",
+    "type": "探针观测"
+  },
+  {
+    "text": "小灵决定暂不给 vibe-lens 接 CI，因为本地无法证明它在 Ubuntu runner 上也全绿",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "小灵改完默认站与错误页两处修复，17 条文案单测全过",
+    "role": "observation",
+    "type": "修复"
+  },
+  {
+    "text": "moyu 手机端扫码后把夸克 cookie 加密成 ENC: 写进 files/moyu/quark，取线路时再解密读取",
+    "role": "observation",
+    "type": "流程"
+  },
+  {
+    "text": "koi 的 PlayInfo 契约 schemas.json:286-297 仍写「真实拉流地址 + 拉流所需头」，实现交的是引擎自己的 /stream 地址且 headers 恒为空",
+    "role": "observation",
+    "type": "契约漂移"
+  },
+  {
+    "text": "用户认为离开多久是主观的，可能十分钟也可能二十分钟，不能当作客观固定值",
+    "role": "judgment",
+    "type": "观点"
+  },
+  {
+    "text": "小灵在 2026-11-27 对比四个包：旧 11-17 v7/v8 都 exit_group(0)，新 11-26 v7 返回 0、v8 仍 exit_group(0)，四个包都是 0 个 native",
+    "role": "observation",
+    "type": "对比"
+  },
+  {
+    "text": "koi 的媒体类型/后缀判定有 4 份实现：media_kind.dart 加 catvod_template、quark_drive、rule_runtime 三份逐字相同的 _mediaTypeOf",
+    "role": "observation",
+    "type": "重复定义"
+  },
+  {
+    "text": "小灵依实测判断这台 Inspiron 5577 散热通路正常，不需要清灰换硅脂",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "插件 v0.0.126 于 2026-11-07 发布，闸门按宿主 contextPressure→mainMax→弧平均三级取数，提醒文案含占 1M 窗口的百分比",
+    "role": "observation",
+    "type": "闸门升级"
+  },
+  {
+    "text": "用户于 2026-11-23 已回到家，具备把手机接到电脑上做真机调试的条件",
+    "role": "observation",
+    "type": "状态"
+  },
+  {
+    "text": "小灵列出 unidbg 依赖两条路：vendor 进 jvm-host/libs/unidbg 或写下载脚本并校验 sha256",
+    "role": "judgment",
+    "type": "方案"
+  },
+  {
+    "text": "用户担心换话题后助手的注意力会漂移",
+    "role": "observation",
+    "type": "担心"
+  },
+  {
+    "text": "小灵在 2026-11-26 指出 FishGuard-v8.so 壳的 native 注册路径不校验 Android 签名、也不需要真 Context，这是 A 路能成的关键",
+    "role": "judgment",
+    "type": "技术判断"
+  },
+  {
+    "text": "助手判断逻辑原子论的\"原子事实\"部分已被放弃，但\"事实/事态是基本单位\"仍然成立",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "小灵在 2026-11-27 把 awenc-v8.so 偏移 0x1f0600 的条件码由 eq 改成 ne（0x1a9f17e9→0x1a9f07e9）后模块不再自杀，但陷入死循环，150 万条指令内仍注册 0 个 native",
+    "role": "observation",
+    "type": "实验"
+  },
+  {
+    "text": "用户在 2026-12-07 改用「地址 + 密码」手动连接，成功连上 OpenCode 远程服务",
+    "role": "observation",
+    "type": "连接"
+  },
+  {
+    "text": "助手在 2026-11-17 推送提交 3bab07f 归档 11-10 的 7 条 state.md 条目",
+    "role": "observation",
+    "type": "归档"
+  },
+  {
+    "text": "小灵在 2026-11-30 指出 aowu-generation-rotation.md 有两处需修：§14.2④ 引用已作废的 §32，§4 从结果反推 MyCrypto 已注册并在真机运行，与 §14.5 边界矛盾",
+    "role": "judgment",
+    "type": "文档评审"
+  },
+  {
+    "text": "Koi 电脑端 UI 走 _startRemoteFlow→engineSupervisor，连的是 engine/ 里的 Java 业务引擎，所以电脑上点网盘线路仍然黑屏",
+    "role": "observation",
+    "type": "架构状态"
+  },
+  {
+    "text": "分类后线上库带触发规则从 61 增至 133 条，profile active 从 19 增至 41 条以上",
+    "role": "observation",
+    "type": "数据状态"
+  },
+  {
+    "text": "人物状态功能尚未实现，soul.factsAbout(entity) 只按时间列事实，不回答某人最近怎么样",
+    "role": "observation",
+    "type": "功能缺失"
+  },
+  {
+    "text": "小灵判断这批网盘型站此刻适配得再对也播不出东西，因为里面的分享已被站方撤销，下一步要先面对链接会死这件事",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "另一会话在做工作区工具契约：tool/ 下 CONTRACT.md 定义 @tool 头，generate-tool-index.mjs 生成各项目 docs/state.md 工具清单，对账已接进 koi 门禁 3",
+    "role": "observation",
+    "type": "项目机制"
+  },
+  {
+    "text": "事实密度的通过线是每轮 ≤1.5 条，因 0028 之后改为按段抽取而分母仍是轮数，现测 2.12 属指标失效而非抽取变差",
+    "role": "observation",
+    "type": "指标失效"
+  },
+  {
+    "text": "vibe-lens 在 2026-11-29 的 self_check 为 29 项断言/0.5 秒（新增 15 项），mutate_check 5/5 全红/4.1 秒，合计约 9 秒",
+    "role": "observation",
+    "type": "验证结果"
+  },
+  {
+    "text": "小灵在 2026-11-23 提交 4 个（含 1a17f0e 工具链修复与三条 state.md 校正），state.md 接手须知下一步改为「真机验 v0.27」",
+    "role": "observation",
+    "type": "提交"
+  },
+  {
+    "text": "小灵指出 B 路需要 Koi 自己存一份夸克 cookie，因此要改用户已接受的 P3（Koi 永不保存网盘凭据）",
+    "role": "judgment",
+    "type": "方案约束"
+  },
+  {
+    "text": "功能由实测行为决定，不按名字给订阅站分类",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "0028 ② 上线后插件测试从 107 增到 120 全过，三个变异分别打红 1、6、1 条",
+    "role": "observation",
+    "type": "测试验证"
+  },
+  {
+    "text": "助手统计到工具调用平均每步 1.5 次、每次工具参数约 824 字",
+    "role": "observation",
+    "type": "观察数据"
+  },
+  {
+    "text": "streambert 是 Electron 桌面端影视应用，不支持 CatVod/TVBox 订阅源与 spider jar",
+    "role": "observation",
+    "type": "项目概况"
+  },
+  {
+    "text": "koi 在 2026-12-03 的 core↔runtimes/rule 环断 rule→core 只需 1 条，反向需 6 条",
+    "role": "observation",
+    "type": "扫描结果"
+  },
+  {
+    "text": "玩偶4K 的分类在 K80 Pro 真机上 2 秒返回 70 张卡",
+    "role": "observation",
+    "type": "实测结果"
+  },
+  {
+    "text": "Second Me 用 LoRA 全量重训（30–60 分钟），不是运行时记忆系统",
+    "role": "observation",
+    "type": "外部项目事实"
+  },
+  {
+    "text": "规则索引把规则分成工作方式、语义与结构边界、唯一声明、数据原则、失败与兜底、工具纪律、文档、部署、规则自身的规则九组",
+    "role": "observation",
+    "type": "规则分类"
+  },
+  {
+    "text": "DSH宿主重启工具放共享工具仓，不留在具体项目",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "小灵在 2026-11-28 修复 vibe-lens 视觉 bug：变暗节点本体透明度 0.12 但克隆光晕没跟着暗，放大后满屏琥珀色大块，改为在 .dimmed 里一并关掉光晕",
+    "role": "observation",
+    "type": "修复"
+  },
+  {
+    "text": "小灵在 2026-12-03 决定分类沿用首页实测出的方言而不再多打，因首页与分类各探三种时跑光速被限流挂住十几分钟，最坏请求从 6 降到 3",
+    "role": "observation",
+    "type": "决定"
+  },
+  {
+    "text": "助手在 2026-11-05 完成 0028 ② 触发检查表与段 sealing，插件 v0.0.120 发布并装进 web profile",
+    "role": "observation",
+    "type": "实施发布"
+  },
+  {
+    "text": "koi 在 2026-12-03 的 src↔pages 环断 src→pages 需 7 条、反向需 33 条",
+    "role": "observation",
+    "type": "扫描结果"
+  },
+  {
+    "text": "用户当前的英雄联盟设置为 2560×1440 分辨率、人物/特效/环境/阴影全部为高、帧率上限 FrameCapType=2",
+    "role": "observation",
+    "type": "游戏画质设置"
+  },
+  {
+    "text": "小灵在 2026-11-29 建议读 FongMi/OK影视 宿主源码，逐条对齐类、assets、.so 与 System.load 路径",
+    "role": "judgment",
+    "type": "建议"
+  },
+  {
+    "text": "跨端播放器项目采纳superpowers子集、create-verification-skill、maintain-verification-skill、open-code-review和chrome-devtools-mcp，不装modern-web-guidance",
+    "role": "judgment",
+    "type": "工具决定"
+  },
+  {
+    "text": "用户希望解释用通俗说法，听不懂技术化表述",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "当前会话每请求约 226k，离峰约 ¥0.19/轮，压缩后约 ¥0.02",
+    "role": "observation",
+    "type": "成本读数"
+  },
+  {
+    "text": "声明式架构规则 v0.1 在 2026-11-29 前两轮评审未通过，第三轮评审通过",
+    "role": "observation",
+    "type": "评审结论"
+  },
+  {
+    "text": "koi 的另一个会话改动了 docs/state.md、local_engine.dart、emby_source_check.dart 和 emby 证据图，没有修改设置页",
+    "role": "observation",
+    "type": "文件改动范围"
+  },
+  {
+    "text": "用户在 2026-12-06 实测下行吞吐：2.4 GHz 是 28.4 Mbit/s，5 GHz 单连接 133.1 Mbit/s、4 路并发 155.7 Mbit/s、上行 11.4 Mbit/s",
+    "role": "observation",
+    "type": "吞吐实测"
+  },
+  {
+    "text": "AirFlashKeepAlive 在 2026-12-03 把故意改成 192.168.1.99 的配置 3 秒内纠回真身 .22 并重启 AirFlash，12 秒内恢复播放",
+    "role": "judgment",
+    "type": "实测结果"
+  },
+  {
+    "text": "小灵在 2026-11-28 完成 vibe-lens 语义标注切片，koi 的 12 个板块全部标注职责，提交 1bb99a9",
+    "role": "observation",
+    "type": "交付"
+  },
+  {
+    "text": "aowu 的 22KB aowu-spider.jar 只是下载器，从 9763.kstore.vip/woshinidie 取回 3,958,755 B 的 .png 后缀 zip，内含 awunnn.amns、awdm-v7.so、awdm-v8.so",
+    "role": "observation",
+    "type": "载荷结构"
+  },
+  {
+    "text": "用户的 Dell Inspiron 5577 电源方案中处理器最高状态（交流）为 100%，系统散热方式为主动",
+    "role": "observation",
+    "type": "电源参数"
+  },
+  {
+    "text": "koi 设计稿当前结构为内核（契约/加载器/壳骨架/槽定义/存储边界）加六槽、五个默认插件（标准界面/rule/maccms/mpv/csp）、偏好全可配与五条不变量",
+    "role": "observation",
+    "type": "设计现状"
+  },
+  {
+    "text": "线上 awdm-v8.so 清单 md5 7106587b 与下载的 3,958,755 B 一致，线上仍是新一代、没有新换代",
+    "role": "observation",
+    "type": "核对"
+  },
+  {
+    "text": "vibe-lens 沙盘第一版计算依赖层数时未处理环，导致有环板块层数持续增大、坐标被撑到几万像素、整图压成一条线，后改为先把环收成一个点再分层",
+    "role": "observation",
+    "type": "算法修复"
+  },
+  {
+    "text": "用户决定 vibe coding 可视化独立成项目：仓库 E:\\git-workspace\\repos\\vibe-lens（首提交 379e44e，2026-11-28），名字用户选定 vibe-lens，形态定为 CLI+HTML 沙盘。scanner 对任意仓库只读、产物写自己家 out/<仓库名>/；治理按模板 51 条，夹具自检 0.2s 做过变异验证，koi 实扫基线=64 文件全可达/",
+    "role": "observation",
+    "type": "事实"
+  },
+  {
+    "text": "账号级拒绝不属于项目要解决的问题，应由用户自行解决",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "助手在 2026-11-04 建议用户现在换 session，因为每请求上下文 346k 已超过 300k 阈值且 0027 任务边界已完成",
+    "role": "judgment",
+    "type": "换会话建议"
+  },
+  {
+    "text": "AinanPlayer 的内置豆瓣爬虫 detail 是空壳，永远返回空对象",
+    "role": "observation",
+    "type": "缺陷"
+  },
+  {
+    "text": "Juzhi 的 v.rbotv.cn 在 2026-12-01 TLS 证书域名不匹配，api.nbyjson.top 连接被拒",
+    "role": "observation",
+    "type": "站点域名证书"
+  },
+  {
+    "text": "小灵建议方法调用链先定 probe 契约并用 Dart 探针打通 koi，再用 TS 探针打通 soulbridge，之后补文件级探测器",
+    "role": "judgment",
+    "type": "计划/建议"
+  },
+  {
+    "text": "小灵判断 Windows 盘符绑在卷上而非插槽上，两块 2.5 寸盘互换位置后盘符不变，D 盘内容根本不用挪",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "小灵在 2026-12-03 认为修 media_card_route → detail_page 是 koi 当前性价比最高的下一步，可同时消掉 1 条架构违规和 pages ↔ ui 板块环",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "P5 的目录图列 protocol/、engine/、runtimes/、capabilities/、plugins/、platforms/，实测只有 contract、runtimes、engine 存在，真内核 src/core/ 不在图里",
+    "role": "observation",
+    "type": "法条过时"
+  },
+  {
+    "text": "小灵判断 Modern Web Guidance 不能用于 Koi 前端，因为它讲的是 HTML/CSS/JS，而 Koi UI 是 Flutter 自绘，决定不装进开发流程",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "2026-11-07 02:10:39Z，账本首次在生产感知手动 /compact，ledger-compact 配对31ms，compactions=1，上下文弧重置、基线回到27k",
+    "role": "observation",
+    "type": "事件"
+  },
+  {
+    "text": "小灵拒绝把 Jaccard 当运行时门禁，因为 0.65 阈值只抓 1/6 对",
+    "role": "judgment",
+    "type": "设计理由"
+  },
+  {
+    "text": "小灵在 2026-12-07 认为影响这台 Inspiron 5577 上英雄联盟帧数的只有显卡分配、显示模式和散热三项，电源计划不在其中",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "助手指出当前把教训记成 strategy 且 importance=10 进锚点是临时的，既不区分 scope 也不衰减",
+    "role": "observation",
+    "type": "现状判断"
+  },
+  {
+    "text": "小灵在 2026-11-11 修好 soul_detail：返回时剔除 undefined 键，测试 160/160 通过，插件发版 0.0.137 并装机",
+    "role": "observation",
+    "type": "故障修复"
+  },
+  {
+    "text": "koi 的 298 个站中 292 个走 csp jar（与 OK影视 同路）、3 个 rule、2 个 pan、1 个 live，真正需逐个适配的只有 5 个；OK影视 只是运行 jar 的宿主，自身不解析网站",
+    "role": "observation",
+    "type": "架构"
+  },
+  {
+    "text": "用户的 E 盘是一块标准 2.5 英寸 SATA 固态硬盘加 JMicron JMS578 转接盒，可以从盒里拆出直接装进内置 SATA 位",
+    "role": "observation",
+    "type": "硬件配置"
+  },
+  {
+    "text": "koi 的 plugin_manifest_check 与 plugin_loader_check 在 2026-11-28 实测分别通过 39 条与 31 条。",
+    "role": "observation",
+    "type": "测试结果"
+  },
+  {
+    "text": "用户决定不做多 soul",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "2026-12-03 桌面 koi 首页改成分类同屏切换、滚到底自动加载与下拉刷新，判据 10 条全绿，提交 06bd061 已推送",
+    "role": "observation",
+    "type": "进展"
+  },
+  {
+    "text": "视频转文字工具在 2026-11-25 已位于 E:\\Tools\\视频转文字，D:\\DSH 整个目录已删除，旧入口 D:\\DSH\\tools\\video-notes.cmd 失效",
+    "role": "observation",
+    "type": "环境变更"
+  },
+  {
+    "text": "用户在 2026-11-18 将 C2 抽查的判决权交给助手，要求按 trace 证据判定每轮回答有没有带上注入记忆",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "用户嫌每次在电视上扫码麻烦，想在手机上装家长管理端",
+    "role": "observation",
+    "type": "偏好"
+  },
+  {
+    "text": "桥接运行时加载的 com.github.catvod.utils.FishNative 来自 build\\unidbg-bridge\\out，而非 classpath 后置的 moyu-classes.jar",
+    "role": "observation",
+    "type": "类覆盖验证"
+  },
+  {
+    "text": "槽位名「索引」与 extraction 已写入的两条同名槽位冲突，最终改名为「目录句」",
+    "role": "observation",
+    "type": "命名冲突"
+  },
+  {
+    "text": "桌面上的新建文本文档.txt 含明文密码和账号信息，小灵在 2026-11-24 把它移到 E:\\文档\\密码本\\账号密码.txt 而未删除",
+    "role": "observation",
+    "type": "文件移动"
+  },
+  {
+    "text": "koi 的另一个会话在提交 025045b 中顺带包含了工具清单生成块和两个 aowu 文件的契约头",
+    "role": "observation",
+    "type": "提交混入"
+  },
+  {
+    "text": "用户的 Dell Inspiron 5577 配备 GTX 1050 显卡",
+    "role": "observation",
+    "type": "硬件配置"
+  },
+  {
+    "text": "dsh 命令行支持 --port，配置项 webStartup.port 缺省为 3080，命令行 flag 优先",
+    "role": "observation",
+    "type": "技术事实"
+  },
+  {
+    "text": "oil欧呦在 GitHub 开源 oil-dev-skills（MIT），包含探索、方案、委托、审查、修 bug、治理六项 Skill",
+    "role": "observation",
+    "type": "开源项目"
+  },
+  {
+    "text": "参数与属性的区分由消费者决定",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "小灵在 2026-12-03 在装好的 exe 上验到列表按更新时间倒序，谜局鉴宝 15:46:04 排在第一条",
+    "role": "observation",
+    "type": "验证"
+  },
+  {
+    "text": "小灵在 2026-11-23 连续采样 10 秒，Dell Inspiron 5577 的 CPU 频率稳定在 3.5GHz 左右、占用率仅 2%–7%",
+    "role": "observation",
+    "type": "实测"
+  },
+  {
+    "text": "已设提醒在 2026-11-09 22:25 自动跑窗口读数并把两支选择端给用户",
+    "role": "promise",
+    "type": "承诺"
+  },
+  {
+    "text": "删除 D:\\git-workspace\\repos 前核实：7 个仓库 D 的 HEAD 全在 E 的历史里，D 独有 67 个文件，其中 66 个是构建产物、1 个被提交 efbdcda 主动删除",
+    "role": "observation",
+    "type": "删除前核实"
+  },
+  {
+    "text": "DSH web 宿主 pid 17424 自 2026-11-28 22:45 起连续运行 6 天，3080 端口一直在听，token 与 11-28 写入 web-url.txt 的一致",
+    "role": "observation",
+    "type": "运行状态"
+  },
+  {
+    "text": "以不改源码的对账恒等式为首条判据",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "小灵在 principles 仓新增 sync-principles.mjs，提供 --check、--write、--check-all，并以整块内容 sha256 而非编号数作为一致性判据",
+    "role": "judgment",
+    "type": "工具设计"
+  },
+  {
+    "text": "工作区 AGENTS.md 有一处不是助手改的未提交改动（跨项目原则块 52→53 条同步），到 2026-12-06 仍未处理",
+    "role": "observation",
+    "type": "工作区状态"
+  },
+  {
+    "text": "小灵在 2026-11-26 在 AGENTS.md 顶部加了 Dev profile 一节，含 quick-test、merge-gate、high-risk、do-not-edit 四个键",
+    "role": "observation",
+    "type": "文档变更"
+  },
+  {
+    "text": "用户电脑的 NVIDIA 驱动是 2018 年的 398.36，已约 7 年未更新",
+    "role": "observation",
+    "type": "驱动状态"
+  },
+  {
+    "text": "截至 2026-11-29，koi v0.43 的 P4 两半已成立，v1 六条只剩自建库真出画面未验，同时桌面一键分发、网盘多适配、扫码登录仍未完成",
+    "role": "judgment",
+    "type": "结论"
+  },
+  {
+    "text": "小灵在 2026-12-03 只支持值是页码的三种方言，offset/limit 与 /page/2 路径型方言留到以后再做",
+    "role": "observation",
+    "type": "边界"
+  },
+  {
+    "text": "用户在 2026-11-28 反馈点击右栏清单后整图全暗、看不到聚焦的高亮",
+    "role": "observation",
+    "type": "反馈"
+  },
+  {
+    "text": "pySpiderHost.py 的 docstring 说明它托管 TVBox/FongMi/影视仓的 Python 3 Spider 插件并桥接到 CatVod REST API",
+    "role": "observation",
+    "type": "用途"
+  },
+  {
+    "text": "小灵在 2026-11-15 检查 StudyOnTV 服务层：GateService 前台运行 1h14m、WatchAccessibilityService 已绑定、无障碍/悬浮窗/使用情况权限均为 allow、App 进程存活",
+    "role": "observation",
+    "type": "检查结果"
+  },
+  {
+    "text": "独立评审员在 2026-12-07 对 0031-unified-memory-line.md 给出“不通过”判决，列 B1–B5 五个阻断项",
+    "role": "judgment",
+    "type": "评审判决"
+  },
+  {
+    "text": "OpenCode 远程服务地址为 https://45d50e608e76320b.gfv4n6gpqljj.opentunnel.xyz，手动连接后 App 记住 30 天",
+    "role": "observation",
+    "type": "配置"
+  },
+  {
+    "text": "小灵在 2026-12-04 从坚果云同步的 wexfnwconfig.json 找到百度、夸克、UC、115 四家网盘明文 cookie，并写入 %APPDATA%\\Koi\\pan-cookies.json，未打印值",
+    "role": "observation",
+    "type": "发现"
+  },
+  {
+    "text": "小灵实测 profile-coverage、profile-lines、retire-stale-profile 三个探针仍用旧口径，报 261 条 active、可追溯 0，真值为 184 和 174，去重前后账全错。",
+    "role": "observation",
+    "type": "技术发现"
+  },
+  {
+    "text": "已排程 20:32 切换到 web：停桌面、启动 DshWebHost、抓 token、更新快捷方式并打开浏览器",
+    "role": "observation",
+    "type": "安排"
+  },
+  {
+    "text": "小灵把注入回复改为按整句累加到 180 字符，实测 related 从 11,469 降到 909–955，第 3 轮上下文从 109,851 降到 34,944 token",
+    "role": "observation",
+    "type": "修复实测"
+  },
+  {
+    "text": "助手验证了 165 条已完成线索的整条字符数，中位数为 1176、p99 为 18901，超过 8000 字符的有 7 条",
+    "role": "observation",
+    "type": "数据统计"
+  },
+  {
+    "text": "用户于 2026-11-28 决定先搁置 Emby/Jellyfin 相关的事，暂不安装 Jellyfin 补齐 Koi 自建库",
+    "role": "judgment",
+    "type": "搁置决定"
+  },
+  {
+    "text": "助手在 2026-11-05 统计 4 条 unit=Nturns 日志全部是 model-failed 重试，包括 26turns 两次和 46turns 两次；46turns 三次全败被丢弃",
+    "role": "observation",
+    "type": "日志统计"
+  },
+  {
+    "text": "小灵在 2026-11-29 把代理地址 http://127.0.0.1:8712/api/proxy?url=... 交给 vivo 视频，播放器 Activity 启动 184ms 后退出并回到 koi",
+    "role": "observation",
+    "type": "外链失败"
+  },
+  {
+    "text": "小灵在 2026-11-27 决定不再等 awenc 壳，改为用 Java 重写 23 个 native 原语，定制原语按站点抓包对签名",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "小灵决定修掉默认站与错误页两处问题，出 v0.28 给用户装上",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "dsh-plugin-catalog 的三个索引源线路在 2026-11-07 22:2x 可访问，且返回同一份 3.85 MB（3853463 字节）目录",
+    "role": "observation",
+    "type": "目录状态"
+  },
+  {
+    "text": "koi 的 resolveCspDriveEpisode 对同一注册表查两次：先 byId 判网盘存在，再让 resolveDrivePlay 用 forToken 判令牌",
+    "role": "observation",
+    "type": "重复判断"
+  },
+  {
+    "text": "koi 的 play 声明从 passthrough、drive 两种扩到四种，新增 follow（取播放页按正则捕获组抓流地址）和 byLine 加 default 的按线路分派",
+    "role": "observation",
+    "type": "协议扩展"
+  },
+  {
+    "text": "用户在 2026-11-25 选择按方案②重写清理脚本并恢复每周清理任务",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "state.md 里 00:23 归档条目的 77 KB、620 行与 archive 166.3 KB 在 2026-11-26 被更正为 46.0 KB、304 行与 203.6 KB",
+    "role": "observation",
+    "type": "数字更正"
+  },
+  {
+    "text": "助手判断本次消耗主要来自主循环每轮多次全上下文请求，插件模型调用约占 13%",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "助手承诺按设计把能独立做完的部分全部做完，明天给出进度报告",
+    "role": "promise",
+    "type": "承诺"
+  },
+  {
+    "text": "小灵发现 manifest 校验键选错，用 boot jar 的 md5 而非二段 payload 的 md5，导致订阅真 jar 的校验永远不命中",
+    "role": "observation",
+    "type": "缺陷"
+  },
+  {
+    "text": "小灵在 2026-11-12 建议按行清掉 5 行污染数据，理由是污染会继续繁殖、锚词存量断言无法通过",
+    "role": "judgment",
+    "type": "判断"
+  },
+  {
+    "text": "助手改提示词时用反引号截断了模板字符串导致 tsc 报错，这是同类第三次",
+    "role": "observation",
+    "type": "事故"
+  },
+  {
+    "text": "AinanPlayer 对 csp_ 站点去掉前缀并转小写后，按名字匹配内置 98 个爬虫，匹配不到就显示空白",
+    "role": "observation",
+    "type": "兼容机制"
+  },
+  {
+    "text": "助手认为不应靠 valid_from 是否等于 created_at 来判断精度，因为那是用值的形状推语义，ADR 0027 明令禁止",
+    "role": "judgment",
+    "type": "技术判断"
+  },
+  {
+    "text": "用户决定把八项工作全部做完，并让助手创建 goal-cc8d6889，上限 80 轮",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "助手在 2026-11-05 观察到整条线索抽取目前基本没在实时轮次上生效，只在少数可能是回填的场景用上，原因尚未确认",
+    "role": "observation",
+    "type": "观察"
+  },
+  {
+    "text": "木偶4K 在 K80 Pro 的 v0.27 上首页 2 秒返回 251 张卡，电影分类 1 秒出 72 张",
+    "role": "observation",
+    "type": "实测结果"
+  },
+  {
+    "text": "小灵在2026-11-26指出手机播放夸克片依赖 moyu jar 的 Go 代理监听 127.0.0.1:5266，桌面版必须自行实现夸克分享转存与取直链",
+    "role": "judgment",
+    "type": "架构约束"
+  },
+  {
+    "text": "vibe-lens 在 2026-12-06 实测 merge-gate 全绿：compileall 返回 0、self_check 140 项全过、mutate_check 7/7 全红且哨兵有效、koi 回归 124 文件、工作树干净",
+    "role": "observation",
+    "type": "门禁结果"
+  },
+  {
+    "text": "active 事实 626 条中有 145 条没有 source_turn_id，旧事实的溯源缺口无法补回",
+    "role": "observation",
+    "type": "数据统计"
+  },
+  {
+    "text": "该兜底属误判：webhost 的监听在子进程上，Get-ListenerCount 只查主进程 pid，始终返回 False",
+    "role": "observation",
+    "type": "缺陷"
+  },
+  {
+    "text": "小灵在 2026-12-01 提交 459cab6，修掉容器夹具躺在 dataDir 导致 cpSync ENOENT，并新增 home_head 留首页回包前 160 字",
+    "role": "observation",
+    "type": "提交"
+  },
+  {
+    "text": "小灵在 2026-12-04 判定夸克直链 412/403 的真因是取字节请求没带网盘 cookie，与会员无关",
+    "role": "observation",
+    "type": "根因"
+  },
+  {
+    "text": "用户在三约束（不截断/不饿死/2400 预算）最多保二的取舍中拍板选择删切片、最相关组例外",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "用户已把订阅源填入 AinanPlayer 并解析通过，但仍无法观看",
+    "role": "observation",
+    "type": "故障状态"
+  },
+  {
+    "text": "Koi App 不记忆上次选站，启动时按 pickDefaultSiteId 选中 homeContent 挂死 30 秒的「新片预告」站",
+    "role": "observation",
+    "type": "缺陷"
+  },
+  {
+    "text": "Koi 桌面宿主四条验收中，冷启动出卡片、配置中心扫码登录、连续播放 10 分钟已通过；木偶4K 夸克线数据级全通但截图未取到",
+    "role": "observation",
+    "type": "验收"
+  },
+  {
+    "text": "pan 适配器在 2026-12-04 的播放路径是分享加集号→resolveDrivePlay(share, selection:index)→出口 /stream 地址；没有分享链时明确提示“详情页里没有网盘分享链”",
+    "role": "observation",
+    "type": "实现"
+  },
+  {
+    "text": "助手在 2026-11-05 查实生产代码里 turns.thread_id 的唯一写者是 attachTurn，只在该轮抽取结束时由 applyThread 调用",
+    "role": "observation",
+    "type": "实现事实"
+  },
+  {
+    "text": "用户想在 koi 的 ADR-0004 中重写安卓垫片，让 moyu/aowu 蜘蛛 jar 在 Windows 桌面 JVM 上运行",
+    "role": "judgment",
+    "type": "目的"
+  },
+  {
+    "text": "Koi 的 link_probe.dart 会打开上游连接、写 Range 并把 HTML/JSON 判成 denied，且在产品装配 local_stack.dart:319 中是活路径",
+    "role": "observation",
+    "type": "第二取字节实现"
+  },
+  {
+    "text": "用户 GitHub 账号 Jason0826 上 fork 了 ZyPlayer、TVShow、TVSpider 等影视项目，本机 D:\\Downloads 还装有 uz 影视、CatVodOpen 等软件",
+    "role": "observation",
+    "type": "资源"
+  },
+  {
+    "text": "用户同意用moyu和aowu两个订阅源先做跨端播放器验证",
+    "role": "judgment",
+    "type": "验证决定"
+  },
+  {
+    "text": "小灵在 2026-11-19 给 Koi 安卓宿主加 /prefs 导入口，把 moyu 的 49 个键灌进 8 个候选 SP 仓",
+    "role": "observation",
+    "type": "实现"
+  },
+  {
+    "text": "koi 判播放列表有两套判据：签后缀按 mediaType 给 .m3u8，改写时只认上游 URL 里含 .m3u8",
+    "role": "observation",
+    "type": "同义多实现"
+  },
+  {
+    "text": "小灵在 2026-11-27 发现 awenc 的 .dynsym 只定义 JNI_OnLoad 一个符号，v7/v8 都没有 Java_...MyCrypto_md5 之类导出",
+    "role": "observation",
+    "type": "发现"
+  },
+  {
+    "text": "31 站没有一帧异常起于 koi.host.*、NativeAmns 或垫片代码",
+    "role": "observation",
+    "type": "复核结论"
+  },
+  {
+    "text": "小灵判断读书实验脚本 QA 采用阶梯取数加封闭世界，真会话采用固定目录加工具意愿加模型常识，两者没有共同取数契约，互不证伪",
+    "role": "judgment",
+    "type": "判读结论"
+  },
+  {
+    "text": "小灵在 2026-12-02 解析用户提供的 19 个订阅，得到 24 份订阅、1,716 站、去重 1,059 个 key，并保存到 build/xsub/",
+    "role": "observation",
+    "type": "数据整理"
+  },
+  {
+    "text": "插件 0.0.99 在运行，抽取队列 0 条，210 条历史仍未抽取，归属实验部署后样本为 0",
+    "role": "observation",
+    "type": "系统状态"
+  },
+  {
+    "text": "助手新建 dsh-plugin-win32-desktop 插件，提供桌面截图、列窗口、点击、键入、按键 5 个工具，已挂载并实测可用",
+    "role": "observation",
+    "type": "工具产出"
+  },
+  {
+    "text": "C 步完成，线上 status 旧值归零：none 与 superseded 均为 0，active=573、retracted=56，运行版本 plugin 0.0.107 / core 0.0.101",
+    "role": "observation",
+    "type": "状态收敛上线"
+  },
+  {
+    "text": "dev.koi.probe 探针包在 2026-11-26 装到 vivo V2024A，2026-11-29 的 aowu /call 测试走的是它，主 App com.koi.player 未被触碰",
+    "role": "observation",
+    "type": "测试环境"
+  },
+  {
+    "text": "小灵实测 koi 105 文件、11 个行区间的共变率耗时从 2.3 秒升到 3.0 秒（+0.66 秒），未超出承诺的 2 秒阈值，故默认启用不做开关",
+    "role": "observation",
+    "type": "性能"
+  },
+  {
+    "text": "用户认为 vibe-lens 的 suggest 建议层是锦上添花的东西",
+    "role": "profile",
+    "type": "偏好"
+  },
+  {
+    "text": "小灵在 2026-11-27 用 a4e12ac、d1e5f6a、7a4ff9b 三个提交收口 B 路，分别对应宿主导转 dex 并拉起、运行时与依赖清单进包、补 App 级证据",
+    "role": "observation",
+    "type": "提交"
+  },
+  {
+    "text": "小灵在 2026-11-22 发布 Koi v0.19，补齐 com.github.catvod.Proxy 的兼容实现，APK 类数从 1425 增至 1431",
+    "role": "observation",
+    "type": "发布"
+  },
+  {
+    "text": "Koi在2026-11-28按用户要求实现夸克分享转存，作为可审计、可回滚的写操作，不再保持只读不写",
+    "role": "judgment",
+    "type": "策略变更"
+  },
+  {
+    "text": "助手决定情绪只作为状态加触发规则进模型，不写进事实层",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "DSH Go 的手机操控功能在用户授权无障碍后可读屏、点按、输入，三档确认粒度，敏感操作默认交还用户",
+    "role": "observation",
+    "type": "产品能力"
+  },
+  {
+    "text": "MyAll 在桌面 0 条、真机 72 条，首页回包是 filters.myLocal$$$E:\\…\\aowu-sweep\\data\\storage，它列的是应用本地存储",
+    "role": "observation",
+    "type": "发现"
+  },
+  {
+    "text": "vibe-lens 在 2026-12-03 扫描 koi 发现 7 个克隆簇，其中 home_page.dart 第 323-339 行与第 357-372 行有 13 行重复的取下一页逻辑",
+    "role": "observation",
+    "type": "代码重复"
+  },
+  {
+    "text": "助手在 2026-11-04 统计到 soul_recall 被模型调用 0 次，主动检索能力未成立。",
+    "role": "observation",
+    "type": "能力状态"
+  },
+  {
+    "text": "真库执行 v14 迁移后 facts_with_valid_until=222，facts_open=439",
+    "role": "observation",
+    "type": "迁移结果"
+  },
+  {
+    "text": "用户 2026-11-26 决定现在就给 koi 装 AGENTS.md，不等另一个会话收口",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "用户通过 WeGame 正式版把英雄联盟装在 E:\\WeGameApps\\英雄联盟，总大小 59.24 GB，版本 18.7.0",
+    "role": "observation",
+    "type": "安装"
+  },
+  {
+    "text": "蜘蛛回包带有 filters（豆瓣十条筛选/榜单轴），但 HomeFeed 契约没有这一格，界面上筛选点不了，已记入 state.md",
+    "role": "observation",
+    "type": "未接事项"
+  },
+  {
+    "text": "小灵在 2026-11-27 实现 /proxy 及别名 /fishplay?u=、/iptv/play?u= 的 Range 透传，/fishplay?u= 实测返回 206 和 1024 字节",
+    "role": "observation",
+    "type": "实现结果"
+  },
+  {
+    "text": "小灵判定 vibe-lens 报的 home_page 13 行克隆是真问题已抽成共用网格，详情↔诊断与配置↔站点两处重复只是 Flutter 惯例、故意不抽",
+    "role": "judgment",
+    "type": "判定"
+  },
+  {
+    "text": "小灵决定插件导入器把 zip 解出的随机根目录还原为以清单 id 命名的目录，不给“目录名=插件 id”校验开豁免",
+    "role": "judgment",
+    "type": "设计决定"
+  },
+  {
+    "text": "虎斑网盘站 2026-12-05 的卡片没有海报和片名，用户发现后报告",
+    "role": "observation",
+    "type": "缺陷"
+  },
+  {
+    "text": "小灵在 2026-12-04 把旧分类页的年份、地区、类型、连载四个筛选 chip 搬回 koi 首页分类模式",
+    "role": "observation",
+    "type": "实现"
+  },
+  {
+    "text": "用户在 2026-11-24 决定把 git 仓库从 D 盘搬到 E 盘",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "小灵在 2026-11-25 把两条新规则写进 AGENTS.md 与模板并提交 57df960",
+    "role": "observation",
+    "type": "文档更新"
+  },
+  {
+    "text": "库里同时有 42 条讲「插件发布状态」的 active 事实，按设计只该留 1 条",
+    "role": "observation",
+    "type": "系统状态"
+  },
+  {
+    "text": "koi 的 unidbg 路线缺假 JNIEnv、通用 ASM 改写与双 VM 三件套；UnidbgBridge 只转发调用，不伪造运行环境。",
+    "role": "observation",
+    "type": "能力缺口"
+  },
+  {
+    "text": "用户在 2026-11-27 选择选项 2，小灵解读为换新会话接着做甲-1",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "0028 ② 的四触发闸门与段 sealing 已实现，并经插件 v0.0.120 的测试、变异、发布和 web profile 装机验证",
+    "role": "judgment",
+    "type": "结论"
+  },
+  {
+    "text": "助手将空回复归因于大段引用其自身先前输出的输入，并排除长会话上下文过长、API 共用、记忆注入三项解释",
+    "role": "judgment",
+    "type": "结论"
+  },
+  {
+    "text": "桥接二级通过：byte[] 与 String 在 Java 与 unidbg 间搬运可用，aesEnc 返回 32 字节，urlEn/urlDe 与 extEn/extDe 往返一致",
+    "role": "observation",
+    "type": "实验结论"
+  },
+  {
+    "text": "用户手机 192.168.1.29 上安装的是 Koi 0.33.0",
+    "role": "observation",
+    "type": "设备状态"
+  },
+  {
+    "text": "MVP1 期间不添加字段，教训的 scope 与衰减留待后续处理",
+    "role": "observation",
+    "type": "技术约束"
+  },
+  {
+    "text": "用户桌面有两个分辨率脚本，打游戏前用「分辨率-游戏(1080p120)」、平时用「分辨率-清晰(2K60)」",
+    "role": "profile",
+    "type": "使用流程"
+  },
+  {
+    "text": "项目 trace 实测 31% 的轮有 commit，中位每 2 轮一次 commit",
+    "role": "observation",
+    "type": "边界信号"
+  },
+  {
+    "text": "装不下整条时跳过",
+    "role": "observation",
+    "type": "待修"
+  },
+  {
+    "text": "看门狗在 2026-11-26 21:08:21 宿主 pid 1708 被杀后同一秒发现退出，5 秒后拉起新宿主 pid 22936，8.3 秒后端口可连",
+    "role": "observation",
+    "type": "崩溃自愈实测"
+  },
+  {
+    "text": "koi 的 /api/proxy 契约写 proxy:// 经 siteId 路由，local_engine.dart:1349-1359 对非 http(s) 直接抛 content 错误",
+    "role": "observation",
+    "type": "契约漂移"
+  },
+  {
+    "text": "操作上偏好一步到位",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "f89e58f 提交把 vibe-lens 功能反查的影响面从只算 lib 扩到 tool/bin 脚本，因为只算 lib 在 koi 上低估近四成",
+    "role": "observation",
+    "type": "修复提交"
+  },
+  {
+    "text": "小灵实测钉住旧代两条路都失败：换回换代前数据目录壳仍下载新的，容器设只读壳删掉重建",
+    "role": "observation",
+    "type": "实验结论"
+  },
+  {
+    "text": "第一次 inject 在 COMMIT 后写 ids 清单时因 cwd/_scratch 目录不存在而崩溃，留下 56 行已入库无清单的半截状态",
+    "role": "observation",
+    "type": "事故"
+  },
+  {
+    "text": "小灵在 2026-11-24 清理桌面，桌面从 39 项、262 MB 降到 24 项、19.6 MB，共清掉 15 项",
+    "role": "observation",
+    "type": "桌面清理"
+  },
+  {
+    "text": "soulbridge 的 CI 在提交 3ed2eb1 上全部通过",
+    "role": "observation",
+    "type": "CI 状态"
+  },
+  {
+    "text": "绿包补上 config\\android-runtime.url 配置，双击 koi_ui.exe 的人也能配置安卓运行时",
+    "role": "observation",
+    "type": "配置补齐"
+  },
+  {
+    "text": "方法链只负责把改动与测试范围缩到最小",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "context-compact 当前以 200k 作为上下文压缩提醒阈值",
+    "role": "observation",
+    "type": "配置"
+  },
+  {
+    "text": "7 份文档里 19 处换行被写成反引号加 n，README 第 32 行三行表格被压成一行，已全部修复",
+    "role": "observation",
+    "type": "文档修复"
+  },
+  {
+    "text": "MisaTV 按壳名逐个覆盖，每个新壳需新增同名类或解包产物；有现成 Java 实现时快路径单次 2–3 秒",
+    "role": "observation",
+    "type": "机制"
+  },
+  {
+    "text": "门禁 jvm-host-check.mjs 在 2026-11-27 跑出 PASS、耗时 67.6 秒，其中 jar 转换 26.0 秒、缓存命中 207ms，上传的 jar 跑 homeContent 出 50094 字符",
+    "role": "observation",
+    "type": "门禁结果"
+  },
+  {
+    "text": "小灵在 2026-11-28 没有修改 koi 仓库，只读取其源码文本进行扫描",
+    "role": "observation",
+    "type": "只读扫描"
+  },
+  {
+    "text": "小灵在 2026-11-27 评估 csp 适配器大部分能力已有，真正新增只有 RuntimeProfile 能力声明和 Availability 可用性三态",
+    "role": "observation",
+    "type": "工作评估"
+  },
+  {
+    "text": "上下文工程与成本要平衡，不只考虑钱",
+    "role": "profile",
+    "type": "画像"
+  },
+  {
+    "text": "用户显示器缩放实际是 100%，1920×1080 画面发糊源于分辨率非整数拉伸",
+    "role": "observation",
+    "type": "缩放设置"
+  },
+  {
+    "text": "Dev profile 的 do-not-edit 列了 prompts.generated.ts、dist/、budget.json、state-archive/ 与装上去的 profile 副本共五类",
+    "role": "observation",
+    "type": "配置值"
+  },
+  {
+    "text": "用户在 2026-11-28 决定继续推进 goal-7ac9f230、不终止，理由是自建库那一格自己不懂，先放在那里",
+    "role": "judgment",
+    "type": "决定"
+  },
+  {
+    "text": "截至 2026-11-16，0.0.128 尚未 bump，发版链未执行",
+    "role": "observation",
+    "type": "项目状态"
+  },
+  {
+    "text": "D 盘上的会话目录名 --D-git-workspace-repos-- 是按工作目录分组，不代表会话数据存在 D 盘",
+    "role": "observation",
+    "type": "会话存储位置"
+  }
+]
