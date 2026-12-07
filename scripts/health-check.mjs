@@ -17,7 +17,7 @@
  * ⚠️ 只适用于本仓库的目录结构与文档约定（换仓库会 FAIL，不会假绿）。
  * 可迁移的是检查项清单，不是这个文件——见 ADR 0019 关于"经验 vs 工具"的边界。
  */
-import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -37,22 +37,18 @@ const add = (level, area, message, detail) => results.push({ level, area, messag
 const PLUGIN_REPO = process.env.SOULBRIDGE_PLUGIN_REPO ?? resolve(ROOT, '..', 'dsh-plugin-soulbridge');
 const PLUGIN_ENTRY = join(PLUGIN_REPO, 'index.js');
 
-// ---------- 1. 规模（源码行数：观测，不阻塞） ----------
-// 原来是 FAIL：超了就要"先删再加"。2026-12-07 复盘它的实际战绩——35 天里
-// scripts/budget.json 的 history 有 59 条，58 条是往上调（累计 +3,247 行），
-// 只有 1 条往下调（-20）。一个被豁免 58 次的规则不是规则，是记账本。
-// 更要紧的是尺子量错了对象：它数源码行数，而伤害都在运行时输出里——
-// 注入 p95 35,825 字符、单轮最大 99,650、<related> 占 88–97%，它一条都看不见；
-// 它当天唯一拦下的是"把工具描述从 2 行改成 5 行"这种改进。
-// 所以：行数降为 WARN（留作观测和"某个文件突然膨胀"的提示），
-// 真正的闸门换成 1b 的注入体积（输出棘轮）。判据改动的原因记在这里，见规则 45。
-const BUDGET_PATH = join(ROOT, 'scripts/budget.json');
-const measuredFiles = {};
-for (const file of walk(join(ROOT, 'packages/core/src'), '.ts')) {
-  const name = relative(join(ROOT, 'packages/core/src'), file).replace(/\\/g, '/').split('/').pop();
-  measuredFiles[name] = readFileSync(file, 'utf8').split('\n').length;
-}
-
+// ---------- 1. 规模（只报最大的几个文件，不设上限） ----------
+// 这一节曾经是"棘轮"：scripts/budget.json 记绝对行数，超了就是 FAIL，要"先删再加"。
+// 2026-12-07 复盘它的战绩——35 天里 history 有 59 条，58 条往上调（累计 +3,247 行），
+// 1 条往下调（-20），而 note 还写着"只能往下调，不能往上调"。被豁免 58 次的不叫规则。
+//
+// 根因不是数字定得不准，是这一类数字**注定失效**：绝对上限是"某天测到的快照"，
+// 拿去和现实比，现实一变它就没意义，只能靠重新拍一个更大的数字续命。
+// 判据想长期有效只有一种形式——**被强制执行的不变式**（渲染器保证不超过某个上限，
+// 输入再大也会被拒收），而不是"现在是多少"的快照。
+//
+// 所以撤掉上限与 budget.json，只留一个排序：最大的 5 个文件。不判定、不阻塞，
+// 只让"某个文件突然膨胀"留在眼皮底下。
 function walk(dir, ext) {
   const out = [];
   if (!existsSync(dir)) return out;
@@ -69,58 +65,36 @@ const srcDir = join(ROOT, 'packages/core/src');
 const srcFiles = walk(srcDir, '.ts');
 const srcLines = srcFiles.reduce((n, f) => n + readFileSync(f, 'utf8').split('\n').length, 0);
 const pluginLines = existsSync(PLUGIN_ENTRY) ? readFileSync(PLUGIN_ENTRY, 'utf8').split('\n').length : 0;
-// 找不到插件入口时必须出声：pluginLines 会变 0，而 0 不超预算 → 预算棘轮等于没有。
+// 找不到插件入口时必须出声：行数会算成 0，而 0 看起来永远"没超"。
 if (!existsSync(PLUGIN_ENTRY)) {
-  add('FAIL', '规模', `插件入口没找到：${PLUGIN_ENTRY}`, '插件行数会算成 0（0 永远不超预算，预算等于失效）；用 SOULBRIDGE_PLUGIN_REPO 指到插件仓库');
+  add('WARN', '规模', `插件入口没找到：${PLUGIN_ENTRY}`, '用 SOULBRIDGE_PLUGIN_REPO 指到插件仓库；这一节的行数会缺一半');
 }
 
-// history 是账的理由：--update-budget 只改数字，不许把"为什么涨"冲掉。
-const previousBudget = existsSync(BUDGET_PATH) ? JSON.parse(readFileSync(BUDGET_PATH, 'utf8')) : null;
-const measuredBudget = {
-  date: new Date().toISOString().slice(0, 10),
-  note: '棘轮预算：数字是实测值，只能往下调，不能往上调。要加功能导致超限时，先删掉同等规模的东西，再跑 --update-budget。',
-  history: previousBudget?.history ?? [],
-  coreLines: srcLines,
-  pluginLines,
-  files: measuredFiles,
-};
-
-if (process.argv.includes('--update-budget')) {
-  writeFileSync(BUDGET_PATH, `${JSON.stringify(measuredBudget, null, 2)}\n`, 'utf8');
-  add('PASS', '规模', `预算已按实测重写：core ${srcLines} 行 / 插件 ${pluginLines} 行`);
-} else if (srcFiles.length === 0) {
+if (srcFiles.length === 0) {
   // 目录不存在时必须报错，不能报 PASS：0 行会让别的仓库"假绿"，比崩掉更危险。
   add('FAIL', '规模', `找不到 ${relative(ROOT, srcDir)}/*.ts —— 这个脚本只适用于本仓库结构`);
-} else if (!existsSync(BUDGET_PATH)) {
-  add('FAIL', '规模', '缺少 scripts/budget.json —— 先跑一次 --update-budget 建立棘轮');
 } else {
-  const budget = JSON.parse(readFileSync(BUDGET_PATH, 'utf8'));
-  const over = [];
-  if (srcLines > budget.coreLines) over.push(`core ${srcLines} > ${budget.coreLines}`);
-  if (pluginLines > budget.pluginLines) over.push(`插件 ${pluginLines} > ${budget.pluginLines}`);
-  for (const [name, lines] of Object.entries(measuredFiles)) {
-    const allowed = budget.files?.[name];
-    if (allowed !== undefined && lines > allowed) over.push(`${name} ${lines} > ${allowed}`);
-  }
-  if (over.length > 0) {
-    // 不阻塞：行数不是伤害本身，只是"值得看一眼"的信号。真的伤在 1b。
-    add('WARN', '规模', `比上次记账多出来的行（供参考，不阻塞）：${over.join('；')}`);
-  } else {
-    add('PASS', '规模', `core ${srcLines}/${budget.coreLines} 行 · 插件 ${pluginLines}/${budget.pluginLines} 行 · ${srcFiles.length} 个文件在预算内`);
-  }
-  // 低于预算说明删了东西：提示把棘轮收紧，否则预算会重新变成空话。
-  const slack = budget.coreLines - srcLines;
-  if (slack > Math.max(50, budget.coreLines * 0.03)) {
-    add('WARN', '规模', `core 比预算少 ${slack} 行 —— 跑 --update-budget 收紧棘轮`);
-  }
+  const biggest = srcFiles
+    .map((file) => ({
+      name: relative(srcDir, file).replace(/\\/g, '/'),
+      lines: readFileSync(file, 'utf8').split('\n').length,
+    }))
+    .sort((a, b) => b.lines - a.lines)
+    .slice(0, 5);
+  const shape = biggest.map((item) => `${item.name} ${item.lines}`).join(' · ');
+  add('PASS', '规模', `core ${srcFiles.length} 个文件 / ${srcLines} 行 · 插件 index.js ${pluginLines} 行 · 最大：${shape}`);
 }
 
-// ---------- 1b. 注入体积（输出棘轮） ----------
-// 1 量的是"我写了多少行"，1b 量的是"模型每轮真收到多少字节"——后者才是成本。
-// 数字全部来自 trace.jsonl 的 inject 事件（插件每轮都写），可复算：
-//   node _scratch/audit-worst.mjs   （分位与最坏的几轮）
-// 基线在修完 <related> 之前不锁：照现在的坏值锁基线，等于把 bug 焊进标准里（规则 49）。
-const INJECT_BUDGET_PATH = join(ROOT, 'scripts/inject-budget.json');
+// ---------- 1b. 注入体积（观测，不是判据） ----------
+// 为什么值得每跑一次就看见：注入是每轮的固定成本，`<related>` 一度占 88–97%
+// （p95 35,825 字符、单轮最大 99,650），而它是"把上次聊过的话注回来"。
+//
+// 为什么**不做判定**：近 200 轮的 p50/p95/max 和 1 里的行数是同一类东西——
+// 某个样本的统计量。样本构成一换它就变（多聊几次长会话、少聊几次），
+// 锁成基线就是又一份会失效的快照，过期后照样只能重新拍数字。
+// 真正的闸门在插件测试 `test/related-budget.test.mjs`：那里的上限
+// （RELATED_TURN_MAX / RELATED_BUDGET）是渲染器强制执行的不变式，
+// 输入再大也会被拒收——所以它永远不用跟着数据改。
 const TRACE_PATH = join(homedir(), '.soulbridge', 'trace.jsonl');
 // 只看最近 200 轮：更长的历史说明不了"现在每轮多少"，而分位数对窗口变化不敏感。
 const INJECT_WINDOW = 200;
@@ -149,38 +123,10 @@ if (!injectSample) {
   add('WARN', '注入', `注入样本只有 ${injectSample.length} 轮，不足 20 轮不判（规则 20）`);
 } else {
   const sorted = [...injectSample].sort((a, b) => a - b);
-  const now = { n: sorted.length, p50: quantile(sorted, 0.5), p95: quantile(sorted, 0.95), max: sorted.at(-1) };
-  const budget = existsSync(INJECT_BUDGET_PATH)
-    ? JSON.parse(readFileSync(INJECT_BUDGET_PATH, 'utf8'))
-    : { baseline: null, history: [] };
-  const baseline = budget.baseline;
-  const shape = `近 ${now.n} 轮：p50 ${now.p50} · p95 ${now.p95} · max ${now.max} 字符`;
-  const reasonAt = process.argv.indexOf('--reason');
-  if (process.argv.includes('--update-inject-budget')) {
-    const reason = reasonAt >= 0 ? (process.argv[reasonAt + 1] ?? '') : '';
-    // 只准收紧：放宽等于重新拍一个更大的数字，那就是"绝对上限续命"的老问题。
-    const looser = baseline && (now.p95 > baseline.p95 || now.max > baseline.max);
-    if (!reason) {
-      add('FAIL', '注入', '--update-inject-budget 必须带 --reason "为什么锁这个基线"（不许无理由拍数字）');
-    } else if (looser) {
-      add('FAIL', '注入', `基线只准收紧：现在 p95 ${now.p95} / max ${now.max} 比基线 ${baseline.p95} / ${baseline.max} 更差`);
-    } else {
-      const date = new Date().toISOString().slice(0, 10);
-      const next = {
-        note: budget.note ?? '注入体积棘轮：基线取自实测，只准收紧，放宽要单独说明。',
-        baseline: { date, p50: now.p50, p95: now.p95, max: now.max },
-        history: [...(budget.history ?? []), { date, reason, p50: now.p50, p95: now.p95, max: now.max }],
-      };
-      writeFileSync(INJECT_BUDGET_PATH, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-      add('PASS', '注入', `注入基线已锁定：p50 ${now.p50} · p95 ${now.p95} · max ${now.max}`);
-    }
-  } else if (!baseline) {
-    add('PASS', '注入', `${shape} —— 基线待定（修完 <related> 再跑 --update-inject-budget --reason …）`);
-  } else if (now.p95 > baseline.p95 || now.max > baseline.max) {
-    add('FAIL', '注入', `注入体积回退：${shape}，基线 p95 ${baseline.p95} / max ${baseline.max}`);
-  } else {
-    add('PASS', '注入', `${shape} · 基线 p95 ${baseline.p95} / max ${baseline.max}`);
-  }
+  const p50 = quantile(sorted, 0.5);
+  const p95 = quantile(sorted, 0.95);
+  const max = sorted.at(-1);
+  add('PASS', '注入', `近 ${sorted.length} 轮：p50 ${p50} · p95 ${p95} · max ${max} 字符（观测；判据是插件 test/related-budget 的上限）`);
 }
 
 const docFiles = walk(join(ROOT, 'docs'), '.md');

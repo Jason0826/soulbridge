@@ -65,7 +65,7 @@
 | 8 代码验证 | 已部署产物 | `scripts/verify-installed.mjs` |
 | 9 review | 复现探针 | `scripts/review-probes.mjs` |
 | 10 旧代码清理 | 退场登记 | `health-check` 第 7 节 + `docs/retirements.json` |
-| 规模 | 棘轮预算 | `health-check` 第 1 节 + `scripts/budget.json` |
+| 规模 | 只报最大的几个文件（不设上限） | `health-check` 第 1 节 |
 
 **没有自动检查的步骤（1、2、3、5 的一部分、7、9 的复核）仍然靠纪律**——
 但纪律现在有名字，能问"这一步的产物在哪"。

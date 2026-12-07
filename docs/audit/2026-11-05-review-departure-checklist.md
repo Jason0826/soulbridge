@@ -2,7 +2,7 @@
 
 - 日期：2026-11-05
 - 批次：插件 `1a5a64f`（0.0.120 功能本体）· `9d8c25d`（版本）
-- 关联：[state.md](../state.md) 22:35 条目 · [0028 §九](../briefs/0028-departure-flush.md) ② · [budget history](../../scripts/budget.json)
+- 关联：[state.md](../state.md) 22:35 条目 · [0028 §九](../briefs/0028-departure-flush.md) ② · budget history（`scripts/budget.json`，该文件 2026-12-07 随"快照式棘轮"退场，历史留在 git 里）
 - 判定：**通过（四条发现见 §四）**。0028 §七 四条声明逐条有测试或变异对应；一个隐含前提（pre-step 的 `payload.agent.id` 与事件的 `session.id` 是否同键）用生产数据实证而非假设；旧的按线索解析 drain 路径与 `pickExtractionItem` 同批退场——一个表示换一个表示，不是加第二套触发。
 
 ## 一、加了什么、退了什么

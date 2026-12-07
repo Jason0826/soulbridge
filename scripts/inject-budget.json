@@ -1,5 +1,0 @@
-{
-  "note": "注入体积棘轮：基线取自 trace.jsonl 的 inject 事件，只准收紧（放宽要 --reason 且更差就拒绝）。基线在 <related> 修完之前故意留空——照坏值锁基线等于把 bug 焊进标准。",
-  "baseline": null,
-  "history": []
-}

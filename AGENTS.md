@@ -14,7 +14,7 @@
 - quick-test: `npm test` + `node scripts/sync-prompts.mjs --check` —— 每次提交前跑，约 8 秒（core 321 个测试）；替换事故另由提交钩子 `scripts/check-diff-artifacts.mjs` 拦。
 - merge-gate: `node scripts/health-check.mjs`（必须 0 FAIL，约 19 秒，含全量测试与声明/文档/路径/工具清单门禁）+ `npm run build`（提示词同步检查 + tsc）+ 插件仓 `npm test`（约 4 秒）。部署后另跑 `node scripts/verify-installed.mjs`，六项 PASS 才算装对。
 - high-risk: 改这些先单独说明影响面，并按全量 merge-gate 验：`packages/core/src/sqlite.ts`（表结构与迁移，写坏就是数据）· `packages/core/prompts/`（提示词，改一个字就换模型行为，改完必须 `node scripts/sync-prompts.mjs`）· `scripts/health-check.mjs` 与 `scripts/githooks/`（判据本身，见规则 45）· `docs/declarations.json`（值域单一声明）· `../dsh-plugin-soulbridge/index.js`（每轮注入与抽取调度）。
-- do-not-edit: 生成物与副本，改了会被覆盖或只是自欺：`packages/core/src/prompts.generated.ts`（由 `sync-prompts.mjs` 生成）· `dist/`（构建产物）· `scripts/budget.json`（由 `health-check.mjs --update-budget` 生成）· `docs/state-archive/`（历史，只追加不改写）· `~/.dsh/profiles/*/node_modules/soulbridge`（装上去的副本，不是源码）。
+- do-not-edit: 生成物与副本，改了会被覆盖或只是自欺：`packages/core/src/prompts.generated.ts`（由 `sync-prompts.mjs` 生成）· `dist/`（构建产物）· `docs/state-archive/`（历史，只追加不改写）· `~/.dsh/profiles/*/node_modules/soulbridge`（装上去的副本，不是源码）。
 
 ## 工具契约（工作区共享，2026-12-01 起）
 
