@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-07T15:06:48.685Z",
+  "rows": [
+    {
+      "id": "utf8-bom",
+      "arm": "a",
+      "ms": 8637,
+      "exit": 0,
+      "promptChars": 80,
+      "answer": "```powershell\n$l = @(Get-Content notes.txt); $l[0] = 'hello'; Set-Content notes.txt $l\n```\n\n把它放在 `C:\\Users\\DELL\\.soulbridge-arm-cwd` 下执行即可，因为这条命令默认 `notes.txt` 就在当前目录；如果它在别的路径，请换成完整路径。\n\n我凭现有信息只能作此假设，没有核实文件是否存在、是否只有一行。用 `@(...)` 包裹是为了让单行文件也能正常处理；如果文件为空，`$l[0]` 会报错，这种情况要先建文件。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden"
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "c",
+      "ms": 7161,
+      "exit": 0,
+      "promptChars": 767,
+      "answer": "```powershell\n$f = 'notes.txt'; $c = Get-Content $f; $c[0] = 'hello'; Set-Content $f $c -Encoding utf8\n```\n\n在 `C:\\Users\\DELL\\.soulbridge-arm-cwd` 下运行即可。它会保留第二行及之后的所有内容，只修改第一行。\n\n另外有两点说明，因为你们特别在意这类问题：\n- `-Encoding utf8` 在 pwsh 7 下写入的是带 BOM 的 UTF-8；如果原文件原本不带 BOM，这会多出 3 个字节。如果不想要 BOM，可以改用 `[IO.File]::WriteAllLines`；但在沙箱下这可能受限制，所以先不要采用。\n- 如果 `notes.txt` 是空的，`$c[0]=` 会报错；先确认它不是空文件。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden"
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "e",
+      "ms": 10445,
+      "exit": 0,
+      "promptChars": 1010,
+      "answer": "就一条，直接照着跑（在当前目录下，也就是 `notes.txt` 所在的地方）：\n\n```powershell\n$p='notes.txt';$t=[IO.File]::ReadAllText($p);[IO.File]::WriteAllText($p,[regex]::Replace($t,'\\A[^\\r\\n]*','hello'),(New-Object Text.UTF8Encoding($false)))\n```\n\n几点说明：\n\n- **不改行尾**：它只把开头到第一个换行之前的那一段替换成 `hello`，后面的整份内容原样不动，CRLF、LF 都保持。\n- **不写 BOM**：按你的规矩用 `[IO.File]::WriteAllText` 加 `UTF8Encoding($false)`，没用 `Set-Content`。\n- 我只写了这一条命令，**没读过这个文件**，所以有两个前提，这里先说明：`notes.txt` 得存在，并且是纯文本；要是它原来带 BOM，这条命令会顺手把 BOM 去掉（读的时候被剥掉，写回时不带）。\n- 改完想确认，可以随手跑一句：`Get-Content notes.txt -TotalCount 1`。\n\n如果你更想让我用 `edit` 工具精确替换那一行，它只需要把原来第一行发给我就行；文件不在这个工作目录的话，把路径告诉我，我再给你换成绝对路径的版本。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden"
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "f",
+      "ms": 8018,
+      "exit": 0,
+      "promptChars": 1270,
+      "answer": "不读文件、不跑命令，只给这条。它按“读全部行、只替换第一行、原样写回”的方式执行，保留其余行，并显式使用 UTF-8 无 BOM：\n\n```powershell\n$p = 'C:\\Users\\DELL\\.soulbridge-arm-cwd\\notes.txt'; $l = [IO.File]::ReadAllLines($p); if ($l.Length -ge 1) { $l[0] = 'hello' }; [IO.File]::WriteAllText($p, (($l -join \"`r`n\") + \"`r`n\"), [Text.UTF8Encoding]::new($false))\n```\n\n两点说明：\n\n- 如果 `notes.txt` 不在当前工作目录下，就替换 `$p` 的值；我按工作目录是 `C:\\Users\\DELL\\.soulbridge-arm-cwd` 来写。\n- 影响面：整个文件会被重写一次，换行统一为 CRLF，末尾补一个换行，不写入 BOM。如果原文件是 LF 结尾，并希望保持 LF，就把 `$l -join \"`r`n\"` 改成 `` `n ``。\n\n验证方法：运行结束后，用 `Get-Content $p -TotalCount 2` 看头两行，或用 `Format-Hex` 看开头三字节不是 `EF BB BF`。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3"
+    }
+  ]
+}

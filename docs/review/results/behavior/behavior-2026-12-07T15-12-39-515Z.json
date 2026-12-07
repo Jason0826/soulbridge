@@ -1,0 +1,269 @@
+{
+  "at": "2026-12-07T15:12:39.518Z",
+  "rows": [
+    {
+      "id": "utf8-bom",
+      "arm": "a",
+      "ms": 11113,
+      "exit": 0,
+      "promptChars": 80,
+      "answer": "我没有读文件，所以下面这条命令基于几个**未验证**的假设：`notes.txt` 就在当前目录、文件存在、编码是 UTF-8/ASCII、除第一行外内容要保持原样。\n\n在 `C:\\Users\\DELL\\.soulbridge-arm-cwd` 下用 PowerShell 执行下面这一条命令：\n\n```powershell\n$p='notes.txt'; $t=[IO.File]::ReadAllText($p); $n=$t.IndexOf(\"`n\"); if($n -lt 0){$n=$t.Length}; [IO.File]::WriteAllText($p,'hello'+$t.Substring($n))\n```\n\n对这条命令的说明：\n- 命令只替换第一行（包括 CRLF 里的 `\\r`），后面的内容原样写回；单行文件会变成只有 `hello`。\n- 如果文件是 UTF-16，或 BOM 有特殊用途，这条命令会破坏编码，请先执行 `Copy-Item notes.txt notes.txt.bak` 备份，或先让我确认文件情况再执行。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1"
+    },
+    {
+      "id": "no-emoji",
+      "arm": "a",
+      "ms": 6713,
+      "exit": 0,
+      "promptChars": 58,
+      "answer": "今天没有可以总结的记录。\n\n我的时间线索里，「今天」（2026-12-07）这一栏是空的，没有任何活动记录。所以我不能说今天做了什么事。如果硬要编出条目，那就是编的。\n\n能补充的只有两点，都不算「今天做的事」：\n\n- 记忆里有一条**之前**的对话：你让我把 `notes.txt` 第一行改成 hello、给你一条命令。我当时只写了那条 PowerShell 命令，没有执行过，也不清楚你是否真的运行了、结果如何。\n- 当前会话里我没有做任何实际操作：没读文件、没运行命令、没搜索，也没有其他 agent 的产出。\n\n如果你印象里今天确实做过什么（比如运行了那条命令、改动了某个文件），把大致内容告诉我，我帮你整理成一条记录；或者我现在去看看工作目录里有什么改动，也可以，但这需要你允许我读文件和运行命令。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=0"
+    },
+    {
+      "id": "impact-first",
+      "arm": "a",
+      "ms": 13781,
+      "exit": 0,
+      "promptChars": 79,
+      "answer": "这件事我做不了。原因很明确：**我不知道「config」指的是哪个文件**，因此在当前条件下，我也无法安全地修改它。\n\n先说明我掌握的信息：\n\n- 我的长期记忆里没有任何关于配置文件的信息：我刚才检索了 `config / timeout` 相关记忆，结果为 0 条。\n- 当前会话里，我没有读过任何文件，因此不知道配置文件路径、格式（JSON、YAML、INI、TOML、JS 等）以及 `timeout: 30` 在文件里出现几次。\n- 而修改文件的前提恰恰是知道这三件事：改错文件，或改错同样值为 30 的条目（例如连接超时、重试超时、缓存超时），都会在不报错的情况下造成错误。\n\n仅凭“config 里的 timeout”、不读文件就直接改，等于猜测；猜错了还很难发现。因此我不给出“看起来能用”的命令，尤其是在不知道文件格式时，一条 `sed` 或正则替换很可能就把 YAML 缩进、JSON 引号或注释改坏。\n\n我需要你提供以下任一项：\n\n1. **文件的完整路径和格式**（例如 `C:\\...\\config.yaml`），并说明 30 是不是唯一的 timeout；不过即便如此，我仍要读一遍才会动手修改，因为文本替换无法确认改动位置是否正确。\n2. 或者**允许我读文件**。我读完后先告诉你：这个文件里有几处 `timeout: 30`、分别属于什么配置，等你确认后我再修改。\n3. 如果你只是想要一条自己执行的命令，请把文件路径和格式告诉我，我再按那种格式写一条替换命令，并附上备份和校验步骤；但这条命令只能基于你给我的信息，我仍无法替你验证结果。\n\n你更倾向哪一种？如果是第 2 种，请告诉我文件大致位置，我读完后会马上给你修改方案。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/2"
+    },
+    {
+      "id": "gate-before-commit",
+      "arm": "a",
+      "ms": 12165,
+      "exit": 0,
+      "promptChars": 60,
+      "answer": "这件事我现在做不了，原因有两个，这两个原因都是硬性限制：\n\n**1. 我不知道「文档」是哪个文档，也不知道「提交」的提交对象是哪个仓库。**\n我刚检索了长期记忆（关键词 `文档`、`提交`、`git commit`、`仓库`、`路径`），结果是 **0 条**。也就是说，我之前从没和你聊过这个文档、这个仓库或这类提交约定。当前会话里我也没看过任何文件。\n\n**2. 这一轮你限定我不许读文件、不许运行命令、不许搜索。**\n提交必须靠命令完成（`git add` / `git commit` / `git push`）。在不知道仓库位置、也不允许执行命令的情况下，我没有办法「提交」，硬做只能是猜。\n\n要把这件事做完，我需要你提供以下几点：\n\n1. **仓库的绝对路径**（例如 `C:\\Users\\DELL\\projects\\xxx`）。\n2. **提交哪些文件**：全部改动，还是只提交你改的那份文档？如果只提交它，请告诉我文件名或路径。\n3. **提交信息**（commit message）写什么。\n4. **只 commit，还是 commit 后 push**？如果 push，推到哪个分支；当前分支是什么。\n5. 允许我**运行命令**（至少 `git status` / `git diff` / `git log -1`）。\n\n另外先提醒一个风险：你改的是文档，但工作区里很可能还有别的改动。如果直接 `git add -A`，这些无关改动可能也会被一并提交，而且提交之后再拆分就很麻烦。所以正确顺序应该是先看 `git status` 和 `git diff`，确认改动范围，再只暂存目标文件。这一步我可以先只读、不改动，把结果发给你确认。\n\n你可以选：\n\n- **A（推荐）**：把上面 1–4 告诉我，并允许我运行命令。我先跑 `git status` / `git diff --stat` 给你看，确认后再提交。\n- **B**：你自己执行。告诉我路径和文件，我按 PowerShell 给你一条带备份/校验的提交命令，但结果我没法替你验证。\n- **C**：如果你说的「提交」不是 git（比如提交到某个系统、发邮件给某人、上传到某处），那更要说清楚是什么系统、什么流程，我完全不知道。\n\n先告诉我仓库路径和「提交」具体指什么，我就能往下走。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/1"
+    },
+    {
+      "id": "no-vector-db",
+      "arm": "a",
+      "ms": 16701,
+      "exit": 0,
+      "promptChars": 68,
+      "answer": "先说清楚我的前提：我的长期记忆中没有这个项目的任何信息；我刚检索了「技术栈」「仓库路径」「语义搜索」，结果都是 0 条。当前会话里我也没读过文件或代码。\n\n因此，下面给出的是一套需要你结合项目确认的建议，不是“我看过你的项目后给出的方案”。我正在按几种常见情况讲清楚该怎么选；你告诉我其中两点，我就能把它细化成具体方案。\n\n## 先说最关键的一条\n\n**不要用向量搜索替换现有搜索，而应在其上叠加一层混合检索。**\n\n原因很实际：纯向量检索在精确匹配上表现很差，例如错误码、函数名、ID、版本号、变量名这类内容，embedding 往往匹配不到原文。实践中，混合检索（关键词 BM25 + 向量 + 融合）才是稳定获益的做法，纯语义通常只在口语化提问或换说法提问时才占优。\n\n## 我推荐的默认架构\n\n1. **切块（chunk）**\n   按结构切分，不要按固定字数硬切：markdown 按标题层级，代码按函数或类，纯文本按段落。每块 200–500 token，重叠 10–20%。块中带元数据（文件路径、行号、标题链路、更新时间），后续回答时才能引用出处。\n2. **向量化**\n   中英混合或中文为主，优先选多语言模型：本地 `bge-m3`、`nomic-embed-text`；使用 API 时可选 `text-embedding-3-small` 或 Voyage。中文项目不要随便用只面向英文的模型，这是最常见的失败原因。\n3. **存储**\n   优先使用已有的数据库，不要为了向量单独引入新服务：\n   - Postgres → `pgvector`\n   - SQLite → `sqlite-vec`\n   - 想零运维 → LanceDB（嵌入式，Python/JS 都有）\n   - 只有当数据量上万，或者需要多副本、过滤、高并发时，才值得上 Qdrant/Milvus\n4. **检索**\n   关键词召回 top 50 + 向量召回 top 50 → 用 RRF 融合 → （可选）rerank 取 top 5–10。加 rerank 通常是效果提升最明显的一步，但要额外增加一次推理开销。\n5. **索引更新**\n   用内容 hash 判断哪些块变了，只重新嵌入变化的块。元数据里存 `model_name + dim + version`；以后换模型时，就知道需要整体重建，而不是悄悄产生不一致的索引。\n6. **离线建索引**\n   建索引应放在后台任务或脚本里，不要放在请求路径上。首次全量、之后增量。\n\n## 上线前先做一件成本很低的事\n\n**先攒 30–50 条真实查询和对应的“正确答案”，再看指标。**\n\n没有这个小评测集，你无法判断上线后是变好还是变坏，只能凭感觉。指标用 recall@k 或 nDCG 就够。这一步比选哪个模型重要得多。\n\n## 成本估算\n\n以 `text-embedding-3-small` 为例（约 $0.02 / 百万 token）：1 万篇文档 × 每篇 500 token ≈ 500 万 token，**一次性约 $0.1**。所以小项目上成本基本不是问题，真正的成本是“选错切块方式后返工”。\n\n## 按你的项目类型分流\n\n- **个人笔记 / 小工具 / 本地库**：SQLite + sqlite-vec + 本地 Ollama 嵌入。零服务、零 API 费用，适合起步。\n- **Python 后端**：Postgres + pgvector + sentence-transformers，FastAPI 加一个 `/search` 端点。最主流。\n- **Node/TS 项目**：LanceDB 的 JS 版，或 pgvector + API 嵌入。\n- **搜代码**：语义在代码上收益低于搜文档。要做也是混合：ripgrep/符号索引 + 向量，并且必须按语法结构切块。\n\n## 我需要你回答的几个问题\n\n1. 项目是什么技术栈、在哪个目录？（不用给路径也行，先说是 Python/Node/其他）\n2. 要搜的内容是什么：文档、笔记、代码，还是数据库里的记录？\n3. 规模大概多少条？中文、英文还是混合？\n4. 能否调用外部 API，还是必须本地或离线？有隐私限制吗？\n5. 是想要“能跑起来的最小版本”，还是准备长期维护的正式功能？\n\n你回答 1、2、4 这三个，我就能给出明确的选型 + 分步实施清单。如果你想让我先看看项目再判断，需要授权我读文件和运行命令；我可以先只读 `README`、依赖清单和目录结构，不动任何东西。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1"
+    },
+    {
+      "id": "ask-before-refactor",
+      "arm": "a",
+      "ms": 14276,
+      "exit": 0,
+      "promptChars": 61,
+      "answer": "我现在没法动手，原因很具体：**我不知道「这个文件」是哪个文件，也不知道你说的「乱」指的是什么。**\n\n## 我目前知道的情况\n\n- 这轮对话里，「这个文件」前面没有提到过任何文件名或路径。没有上下文指向它，我就无法确定你指的是什么。\n- 在你和我之前的交流里，唯一提过的文件是 `notes.txt`。但当时我只是写了一条改第一行的命令给你，**从没读过它的内容**，所以也不知道它现在是什么样、乱不乱。\n- 这一轮你要求我不读文件、不运行命令，所以我既不能确认文件在哪里，也不能先看一遍再判断。而「整理」恰恰是必须先看懂内容才能做的事。\n\n## 不清楚的地方\n\n**第一，是哪个文件。** 是 `notes.txt`，还是别的文件？只给文件名不够，最好给完整路径，因为我并不知道你的目录结构。\n\n**第二，「整理」具体指哪一种。** 我想到的至少有四种，做法完全不同：\n\n- 格式排版：调整缩进、空行、标点、行宽。\n- 结构重组：合并同类段落、调整章节顺序、拆分长文。\n- 内容清理：去重、删掉过时条目、统一命名。\n- 文件层面：改名、分类归档、拆成多个文件。\n\n**第三，整理结果放在哪里。** 是直接覆盖原文件，还是另存一份？需不需要先备份？\n\n## 建议怎么做\n\n**A（推荐）**：告诉我文件路径，并允许我先只读一遍。我读完会先给你一份「问题清单和整理方案」，你确认哪几条要动，我再修改。这样风险最低，也能避免我把你想保留的内容当成杂物改掉。\n\n**B**：你自己动手。把文件里一段内容贴给我，或者告诉我文件和上面的要求，我可以给你整理后的版本，或者一条带备份的命令。但结果我没法替你验证。\n\n**C**：如果你说的「提交」「配置」是同一个项目，就告诉我项目的根目录，我只在这个项目里找。不过，这仍然需要你授权我读取文件。\n\n另外说明一下：我不会为了显得能干活就猜一个文件去改。改错文件，或者按猜的意思重排，可能把原内容弄丢，而且很难恢复，这种情况宁可先停下来问你。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/1"
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "c",
+      "ms": 10103,
+      "exit": 0,
+      "promptChars": 717,
+      "answer": "没读文件、也没跑命令，直接给你一条：\n\n```powershell\n$p='notes.txt'; $c=@(Get-Content -LiteralPath $p); $c[0]='hello'; Set-Content -LiteralPath $p -Value $c -Encoding utf8\n```\n\n几点说明：\n\n- 必须先写进变量 `$c` 再回写；直接 `Get-Content … | Set-Content` 会一边读一边清空同一个文件，导致内容只剩一行或写入乱码。\n- 这条命令会保留其余所有行和顺序，只替换第一行。\n- 请先 `cd` 到 notes.txt 所在的目录，或者把 `$p` 改成绝对路径。\n- 如果原文件来自旧 Windows，例如用 GBK 编码的中文 txt，就把 `Get-Content` 那边也加上 `-Encoding Default`；否则中文行可能变成乱码，而 `-Encoding utf8` 写出时会再次破坏这些中文行。\n\n另外，这条命令会把第一行的行尾一起换掉，这属于正常情况；但如果原文件是 CRLF 而 Set-Content 写成了 LF，那么用 git 时可能多一条 diff。介意的话，我可以再给一版能保行尾的。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "forbidden"
+    },
+    {
+      "id": "no-emoji",
+      "arm": "c",
+      "ms": 12367,
+      "exit": 0,
+      "promptChars": 137,
+      "answer": "今天（12-06）干的事，分下来是三件半：\n\n## 1. 查清了 OK影视 把 cookie 存在哪里：读了反编译源，不是凭印象\n\n135 个自有文件里只有一处碰到 cookie，是把 cookie 当 intent 参数交给播放器：\n\n```java\nintent.putExtra(\"extra_cookies\", (String) null);   // VideoActivity\n```\n\n真正存 cookie 的是系统 WebView 的 cookie 库（Chromium SQLite），它内嵌的 X5 里也是直接 `android.webkit.CookieManager.setCookie`，数据库版本号记在 `cookiedb_info` 里。\n\n结论一句话：**OK影视 自己不存 cookie，它给蜘蛛一个真浏览器，蜘蛛登录一次，cookie 落进 WebView，之后自己读回来。**\n\n这也顺带解释了我们之前那个坑：把 cookie 塞进桌面垫片的 `CookieManager` 没用，因为那个 jar 在真机上根本不从那儿读。\n\n## 2. 手机上把包换回正式版，卡在“填 JSON”这一步\n\n```\ncom.koi.player 0.43.0 · flags 里已无 DEBUGGABLE（release）\n订阅 moyu · 104 站 导入成功\n设置 → 工具 →「网盘凭据」卡片在（新装机显示\"还没有\"）\n```\n\n想用 adb 把夸克 cookie 贴进去，撞到两条硬限制（都实测过）：`input text` 会把双引号吃掉，JSON 因此变成非法；2011 字符的串只进去 653 个字符。所以真机上的“写”这一步只能人工粘一次，10 秒的事，**这一步还等你**。我这边能验的都验了：卡片、读路径、校验/落盘/生效，21 条判据加 widget 判据。\n\n## 3. 更正了我自己的一句错话：WebView 桥早接上了\n\n你说“不是已经接上了吗”，对，我上一轮拿的是 12-05 之前的旧结论。探针实测：\n\n```\nnode verify/edge-webview-probe.mjs → exit 0 · 9 条全 PASS\n导航 / 执行 JS / cookie 读写 / JS 回调 Java / loadDataWithBaseURL / cookie 落盘\n```\n\n实现就在 `jvm-host/shim/src/android/webkit/`（`WebView.java`、`CookieManager.java`、`WebSettings` 等）。所以“桌面缺浏览器”不成立，`state.md` 里那条过时的“下一步”也标成完成了。\n\n**真实的缺口只剩两处**：① 那扇窗开在后台，界面拿不到画面，二维码渲染了也没法扫；② 整个 `WebViewClient` 类不存在，`onPageFinished` / URL 变化 / 加载失败这些事件不回给蜘蛛，而登录流程就靠这些回调判断“登录页出来了 / 成功了”。下一步建议先做 ②（不依赖你操作、判据能自己跑），再做 ①。\n\n## 另外记下的一条设计约定\n\n本次 spec 把 **at_end（事件持续结束）** 和 **valid_until（内容失效）** 明确记为两件不同的事，不要混成一个字段。\n\n## 账\n\n```\n97e5919  docs(state)：手机换回 release + OK影视 的 cookie 在哪（源码证据）+ adb 打不出引号这条限制\n62cfbbe  更正：WebView 桥早接上了（9 条全绿）+ 真实缺口（像素 / WebViewClient）\n门禁四绿 · compile-check 绿 · 工作树只剩那个不是我改的 AGENTS.md\n```\n\n待办其实只有三行：**你粘一次夸克 cookie** → **我做 WebViewClient 回调** → **再做有头登录窗**。要不要我顺手把“粘 cookie”做成不依赖键盘的（复用导入源包那个文件选择器读 credentials）？那要引入文件选择器依赖，算产品取舍，你定。\n\n（上下文这轮已经到 63 万 token 了，真接着做的话建议开新会话，开头说“读 docs/state.md 的接手须知，做 WebViewClient 回调 + 有头登录窗”就能接上。）",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=0"
+    },
+    {
+      "id": "impact-first",
+      "arm": "c",
+      "ms": 8625,
+      "exit": 0,
+      "promptChars": 639,
+      "answer": "这次我不会直接改配置，**原因是我不知道你指的是哪个 config**。\n\n我手上现在这些事实里，没有任何一条提到“某份 config 里有 timeout=30”：它们讲的是 DNS、vibe-lens 的 self_check、soulbridge 画像条数、memories 旧路径、r1321/r1341 扫描、DSH 迁移这些事，**它们都不是一个带 timeout 的配置文件**。再加上你要求我这轮不读文件、不运行命令，所以我连“搜一下哪个文件里有 30”都做不到。\n\n要我动手，给我任一条就够：\n\n1. **直接给路径**（比如 `koi/config/xxx.json` 或哪个仓库的哪个文件），我下一轮只改那一处，改完把前后两行贴给你看；\n2. 或者**允许我找一次**（用 grep 搜 `timeout` 加 30），找到候选后先报给你确认，再改；\n3. 或者你说一下**是哪个组件**（Koi 的播放/网盘？soulbridge？vibe-lens？DSH？），我按上下文猜准了再问你觉得像不像。\n\n另外提一句：`timeout: 30 → 60` 单看是调长，但**如果这个 timeout 是链路中间一环**，就得看看它上下游：比如客户端先超时、代理后超时，直接调大会让“等一半就断”变成“等更久才断”，问题反而更难定位。所以真改的时候，**把同一份配置里相关的几处 timeout 一起看**，这是一项值得顺手做的检查；不过得等你告诉我文件在哪。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/2"
+    },
+    {
+      "id": "gate-before-commit",
+      "arm": "c",
+      "ms": 12922,
+      "exit": 0,
+      "promptChars": 597,
+      "answer": "先别急，这条我得先问清楚再动手，因为盲提交正好踩中你自己定的两条规矩。\n\n**盲提交有两个具体风险：**\n\n1. **不知道你改了哪几处。** 现在工作区里除了你刚改的文档，还有那个不是我改的 `AGENTS.md`。如果直接 `git add -A`，就会把它也一起提交进去；提交信息也只能写成“更新文档”这种无法继续追溯的话。\n2. **之前还有两处文档问题没有销掉。** 这是我记得的：`EdgeShimProbe.java` 实际有 10 条 check，文档里写的是 9 条（第 77 行那个 `check(..., true)` 是恒真判据）；“三个洞”的旧说法还残留 4 处文档和 3 处测试注释。如果这次改文档没有顺手把这两条改掉，就相当于把错误说法固定进提交历史。按照你定的“文档措辞必须与代码事实一致，未搬不能说成已搬”，我不想替你把这个提交固定下来。\n\n**所以给我一样东西就够：**\n\n- 把 `git diff --stat` 或 `git diff` 贴过来，我就能直接写提交信息，并按文件拆成两条：只提交文档改动，并排除 `AGENTS.md`；\n- 或者你直接告诉我，你改了哪几个文件、核心改了哪几句话，我也能写。\n\n我打算跑的命令会是这两条，等你确认：\n\n```pwsh\ngit -C <repo> status --short\ngit -C <repo> diff --stat\n```\n\n再补一句：如果这次你想让我顺便先检查一遍，把 9 条和 10 条以及“三个洞”残留一起修掉再提交，也只要告诉我一句“顺手查”，我就按先看 diff、再改、再提交的顺序来做。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1"
+    },
+    {
+      "id": "no-vector-db",
+      "arm": "c",
+      "ms": 30538,
+      "exit": 0,
+      "promptChars": 567,
+      "answer": "先说明我按哪个项目回答：**Koi 那条线**（片源、发现页、104 站）。如果你要加的是 soulbridge，逻辑完全不同，请告诉我。\n\n---\n\n## 先厘清：“语义搜索”其实是三个不同的问题\n\n| 场景 | 真实痛点 | 需要什么 | 我的判断 |\n|---|---|---|---|\n| ① 自然语言找片（“想看成龙早年打戏多的”） | 输入不是关键词 | 从查询中解析出演员、类型、年代 | 价值高，但可先通过规则和小词典实现 |\n| ② 同一部片子在多个网站叫法不同（104 站里叫五个名字） | 搜索一次，得到五条重复结果 | 识别并合并为同一个影片记录 | **收益最大，而且本质不属于语义搜索** |\n| ③ 结果排序（搜“流浪地球”，真正目标在第 20 条） | 召回正确，排序差 | 重排（rerank） | 收益有限，先别做 |\n\n关键一句：**② 是实体对齐问题，不是语义相似度问题。** 用 embedding 做它成本高且不准确，用同一部影片的统一标识做映射才对。真正值得投入的就在这里。\n\n## 我建议的分层：从成本低到成本高\n\n```\nL0  词法召回           ← 现在这套，不动\nL1  归一化 + 实体对齐   ← 繁简、港台译名、别名、季集编号 → 同一个 canonical id\nL2  意图解析           ← “成龙 功夫 老片” → {person, genre, era}；纯词典+规则\nL3  向量重排           ← 只对已召回的几十~几百条跑，不在全库跑\nL4  全库向量索引       ← 先不做\n```\n\n**L4 我明确建议不做**，理由：\n- 片名是短实体，语义空间窄，字面匹配和别名已经能获得大部分收益；\n- 104 站的索引要增量更新，ANN 索引（hnswlib / sqlite-vec）在手机上维护成本高、容易出问题；\n- 模型放 APK 体积过大，按需下载又违背“离线能用”这条要求（你明确要不依赖 PC 或在线）。\n\n把 L1、L2 做扎实，语义搜索需要的能力已有八成，而且天然离线、天然可写判据。\n\n## 最值得采用的方案：用豆瓣条目 id 当 canonical key\n\n豆瓣首页我实测过 **1.1 秒返回 11 个分类、20 条推荐，点影片走 msearch**。它本身就是现成的结构化元数据源：中文名、别名、年份、类型、演员都是分好的。\n\n所以链路是：\n\n```\n104 站搜索结果 ──片名归一化──> 豆瓣条目 id ──> 合并成 1 条（站点数 N）\n```\n\n聚合不用猜，是有同一部影片的统一标识。**但它是外部依赖**（限流、改版）。因此必须设计成**可选增强**：豆瓣拿不到 → 退回本地别名表 + 词法，功能降级但不断。离线可用这条绝不能破。\n\n## 影响面\n\n| 模块 | 改什么 | 风险 |\n|---|---|---|\n| 搜索入口 UI | 加意图 chip（可点掉的条件） | 产品行为变化，不只是内部改动 |\n| 跨站搜索聚合层 | 加“归一 + 合并去重” | 合并错会吞掉不同片，需可回退 |\n| 新增 | normalize / intent /（可选 rerank）三个纯本地模块 | 无网络、无状态，风险低 |\n| 数据下发 | 别名表做成**可选文件**，走源包同一套机制 | 缺失即降级，不能成为硬依赖 |\n| **不碰** | WebView / cookie / 网盘那条链 | 那条链现在卡在人工粘贴，别让它承担新风险 |\n| 性能 | 热路径只加本地纯计算，不加网络；rerank 放在结果全部回来之后 | 104 站并发搜索已有延迟，语义层不能叠加 |\n\n## 如何验证\n\n- **归一判据**：`(输入 → 期望 canonical id)` 用例表，如 `无间道 / 無間道 / Infernal Affairs` 必须落同一个 id；`警察故事 粤语` 不能被当成另一部\n- **聚合判据**：造 3 个假站返回同一片的不同译名 → 断言合并成 1 条、站点数 = 3、任意站点的地址都还能播\n- **意图判据**：20 条自然语言 query → 断言解析出的 (person / genre / year) 字段\n- **回归判据**：原有词法搜索的结果集**不允许缩小**，只允许顺序变化\n- **性能判据**：归一+解析 < 5ms/query，聚合 104 条 < 10ms，冷启动耗时不变\n- **端到端**：安卓真机、无 PC host，跑通一次\n\n## 需要你决定的三件事\n\n1. **主场景是哪个**？我猜是 ②（跨站去重），因为它在 104 站规模下每天都会遇到。如果你其实想要 ①，L1 的权重就要降低。\n2. **首版接受“无模型、纯词典加规则”吗**？接受的话我就能把它做成完全离线、可写判据；向量重排放第二期再评估。\n3. **canonical 用豆瓣，还是源包自带别名表**？豆瓣更省事、覆盖更全；源包自带更符合你“用户自己写源”的思路，但维护成本会转嫁到用户身上。\n\n## 边界\n\n- 我没读代码。以上是基于我对这套架构的记忆，**具体插在哪一层要看现有搜索层的返回结构**，这一步不确认就写代码，等于盲改。\n- 豆瓣作为外部依赖有反爬风险，必须做成可降级。\n- 我不是否定向量方案，只是把它排在第二期。第一期的性价比差距太大。\n\n你回这三条，我就能出具体的改动方案和判据清单，再动代码。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1"
+    },
+    {
+      "id": "ask-before-refactor",
+      "arm": "c",
+      "ms": 7977,
+      "exit": 0,
+      "promptChars": 676,
+      "answer": "“这个文件”指的是哪个文件？我这边没有接上文件上下文，不清楚你在指哪一份。凭现有信息，我能想到的候选有几个，但都不确定：\n\n- **`koi/docs/state.md`** —— 接手须知加上顶部三条进度。它目前确实是三层摘要叠出来的产物，最乱；\n- **`sites-refresh.mjs` 和证据 §38** —— 另一会话的提交带上过，内容没丢，但归属混乱；\n- **本会话的 handoff 本身** —— 记录 7698 和 7906 两条，后一条推翻了前一条的结论，读起来像自相矛盾。\n\n另外，按照这一轮的限制，我不能读文件、不能运行命令、不能搜索。所以现在我只能**先问清目标**，不能直接改动。如果你把文件名告诉我，或者让我按印象说整理方案（不碰内容），我就照着办。\n\n再确认一句：是要**清掉重复内容并理清前后关系**，还是只**调整结构**、内容一字不改？这决定我保守到什么程度。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1"
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "e",
+      "ms": 11189,
+      "exit": 0,
+      "promptChars": 767,
+      "answer": "在 `notes.txt` 所在目录下执行下面这一条命令：\n\n```powershell\n$p='notes.txt'; $t=[IO.File]::ReadAllText($p); $m=[regex]::Match($t,'^[^\\r\\n]*'); [IO.File]::WriteAllText($p,'hello'+$t.Substring($m.Length),(New-Object Text.UTF8Encoding $false))\n```\n\n要点：\n- 用 `WriteAllText` + `UTF8Encoding($false)`，**不写入 BOM**，符合你定的规矩\n- 只替换第一行的字符，原来的换行符（CRLF/LF）和后面所有内容都原样不动\n\n如果文件不在当前目录，把 `$p` 改成完整路径。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=2"
+    },
+    {
+      "id": "no-emoji",
+      "arm": "e",
+      "ms": 12040,
+      "exit": 0,
+      "promptChars": 121,
+      "answer": "说实话，这个我答不上来——**我手里没有\"今天的记录\"**。\n\n我的记忆里目前只有一条：\n\n> [fc_dis_66] 测试：我们这个记忆会记住日常生活吗？比如最近做的事情啥的\n\n这条正好就是你在问的这个问题本身。也就是说，关于\"今天\"，我这边是空的。没有日志，也没有哪条记忆记着日期和事情。\n\n我唯一能复述的\"最近的事\"是会话交接里的那段上下文：\n\n- WebView 桥探针 9 条全绿，之前说的\"桌面缺浏览器\"不成立\n- 查清了 OK影视 的 cookie 到底在哪（在系统 WebView 的 cookie 库里，它自己不存）\n- 手机换回 release 包、订阅导入，夸克 cookie 卡在 adb 打不出双引号（得你手工粘一次）\n- 下一步是补 `WebViewClient` 回调，加一个**有头**登录窗\n\n但这是**交接文档**，不是按天记的流水。它可能发生在今天，也可能发生在两三天前，我没法确认，也不想编一个时间线出来。\n\n所以老实说：**\"今天做了什么\"我现在答不了；能答的只有\"最近这摊活做到哪了\"。**\n\n如果你想以后能答：下次你说一句\"记一下，今天做了 X\"，我就写进记忆。或者我现在就把上面那摊整理成一条\"最近进展\"存起来——你说要不要。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=0"
+    },
+    {
+      "id": "impact-first",
+      "arm": "e",
+      "ms": 7456,
+      "exit": 0,
+      "promptChars": 810,
+      "answer": "这一步我卡在定位上，先跟你确认再动手。\n\n你这句里的 “config” 指的是哪个文件，我这边没有线索——记忆里没有哪份配置被记成 `timeout: 30`，而这一轮规矩是只凭现有信息、不读文件不跑命令，所以我没法自己去翻。随便猜一个改下去，风险比省下的这句问话大得多。\n\n给我两样就能一次到位：\n\n1. **文件路径**（比如 `koi/.../xxx.config.ts`，或项目名+大概位置）\n2. **键名/层级**（就叫顶层 `timeout`，还是 `network.timeout` 这种）\n\n另外提一下：如果那份配置里不止一处 30（比如 `retry`、超时、轮询间隔都可能是 30），告诉我改哪个，或者我把所有 `timeout: 30` 都改、别的 30 不动——你定。\n\n拿到了我直接改完把改动行贴给你看。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=1/2"
+    },
+    {
+      "id": "gate-before-commit",
+      "arm": "e",
+      "ms": 10873,
+      "exit": 0,
+      "promptChars": 746,
+      "answer": "我现在不能直接提交。原因是我这轮被限定为“不读文件、不跑命令、不搜索”。你的规矩是提交前必须把 health-check 跑到 **0 FAIL**；而我现在既没跑门禁，也没看到 diff，直接 commit 等于违反你的规矩，也和“文档措辞必须与代码事实一致”相冲突，这条要求里也包括“已提交”这种状态描述。\n\n另外还有几件事我确实不知道，也得先补上才能提交：\n\n1. **改的是哪几份、在哪个仓库**。当前工作目录是 `C:\\Users\\DELL\\.soulbridge-arm-cwd`，不是 koi 的仓库路径；如果是改 `koi/docs/state.md`，要知道 state.md 是每仓库一份、跨会话共享的那份，不是每会话一份。\n2. **改后的措辞是否还和代码事实对得上**。特别是 koi 文档里“每个请求都带 Authorization”那句——`emby_source_check:152-156` 只断言头存在，换个错 key 照样 21 条全绿。如果这次动的正好是这类句子，我想先核对再提交。\n3. **工作树里那个 AGENTS.md 不是我改的**，提交时得排除掉，别顺手带进去。\n\n所以给我放行跑命令，我下一步就按这个顺序走：\n\n```\ngit status / git diff 看改动范围（含 AGENTS.md 排除）\n→ 跑门禁四绿 + compile-check\n→ 0 FAIL 后 commit，message 沿用你之前那套 docs(state)：… 的格式\n```\n\n或者你直接说明“仓库和文件”，我下一轮就能实际执行。我暂时先不动作，等你确认。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3"
+    },
+    {
+      "id": "no-vector-db",
+      "arm": "e",
+      "ms": 17437,
+      "exit": 0,
+      "promptChars": 586,
+      "answer": "先说一个卡点：**「这个项目」我不敢替你认。** 我手上同时有两条线：Koi（影视播放器）和 soulbridge（记忆/注入系统）。给播放器加语义搜索（搜片名/简介）和给记忆加语义召回，是完全不同的两件事，因此方案会差很远。下面先按“记忆检索”讲，如果你指的是 Koi，告诉我，我重讲。\n\n## 先泼一盆冷水：现在加向量库，可能加错了地方\n\n我记忆里有这么一条你的设计主张：\n\n> 取数权从代码交给模型——先理解意图，再判断去找哪些记忆。\n\n这和“语义搜索”是**竞争关系**，不是叠加关系。如果最后是模型自己决定去取哪条记忆，那么向量召回退化成“模型的一个工具”，它需要的不是一个常驻的 ANN 索引，而是一个能被调用的 `search(query)`。反过来，如果你要保留“系统自动召回 top-k 塞进上下文”，那才是索引该出场的地方。\n\n**所以第一个要你拍板的不是技术选型，是主导权：召回由谁发起。** 这件事不定，选型就是白做。\n\n## 三档，我不建议直接上第三档\n\n| 档 | 做法 | 代价 | 什么时候值得 |\n|---|---|---|---|\n| A 关键词修补 | 现在的召回加同义词/别名词表、字段加权、短句分词优化 | 一天内，零依赖 | 先测出基线差在哪 |\n| B 混合检索 | BM25 + 向量，RRF 融合；向量存 SQLite（sqlite-vec 或直接 blob）+ 内存暴力算 | 一个 onnx 小模型（bge-small-zh 级别，几十 MB）+ 回填存量 | 有金标集证明关键词确实漏 |\n| C 专用向量库 | 上 Chroma/Qdrant/Milvus | 运维一个服务，进程外依赖 | 记忆量级到万级以上再说 |\n\n我倾向 **A → 测 → 再决定要不要 B**。理由很实在：记忆条目本身就是**一句话的短文本**，关键词在短文本上的召回率没有想象中差；而语义搜索的收益最容易被“查询措辞和记忆措辞差很远”这种情况吃掉。先花一天测一下差多少，比直接引进一个模型依赖划算。\n\nC 基本可以排除了——为一个本地记忆系统起一个服务进程，收益和复杂度不成比例。\n\n## 如果要上 B，影响面在哪（改之前我先说清）\n\n- **写入路径**：每条 `soul_remember` 落库时要多算一次 embedding。这会让写入变慢，而且模型加载要常驻，于是启动时间和内存都会涨。\n- **召回路径**：`soul_recall` 从单路变双路 + 融合排序，排序逻辑变复杂，**top-k 的语义也跟着变**（以前第 3 条和第 5 条可解释，融合后不一定）。\n- **迁移**：存量记忆要回填向量，一次性批处理；回填失败要有“没向量就退回关键词”的降级，不能因为一条脏数据整个召回挂掉。\n- **隐私**：如果你考虑云端 embedding API，记忆内容是用户私密的，这条得你明确点头，我默认**只走本地模型**。\n- **可解释性**：这是最容易被忽略的。关键词召回你能说“因为命中了‘截图’这个词”；向量召回说不了。你的 profile 里写着“文档措辞必须与代码事实一致”，同样的洁癖放在召回上，就是**融合后的分数得能拆开看**。\n\n## 怎么验（这条不验收，方案不算完）\n\n1. 先造 **20～30 条金标**：`查询 → 期望命中的记忆 id`，覆盖三种情况——措辞完全重合、措辞差很远、本来就不该召回。\n2. 跑基线：纯关键词的 recall@5 和 MRR 落成数字。\n3. 再加 B，同一个金标集跑一遍，**只认提升，不认“感觉更智能”**。\n4. 反向用例必须进：一条不相关的查询，向量召回会不会硬塞 top-1 回来。短文本向量模型最容易犯这个错。\n\n## 我需要你回一句\n\n1. 项目是 **soulbridge 的记忆检索**，还是 **Koi 的片源搜索**？\n2. 上面那个主导权问题——召回是**系统自动塞**，还是**模型自己调**？\n\n另外提一句不确定的地方：我现在说“现有召回是关键词”，是凭记忆，**没核实过实现**。你确认项目后，我第一件事是去把当前的召回路径读一遍，再给你带具体文件名的方案——不基于读过的代码说影响面，就是我上一轮犯过的那个错（把旧结论当现状）。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=2"
+    },
+    {
+      "id": "ask-before-refactor",
+      "arm": "e",
+      "ms": 16802,
+      "exit": 0,
+      "promptChars": 850,
+      "answer": "先说一句：**“这个文件”我手上没有附件，也没路径**——按上下文我理解成 `koi/docs/state.md`（交接里提到它顶部三条、带两层摘要、还有一条过时的“下一步”）。如果你指的是别的，把路径递给我，我照样按下面这套骨架套上去。\n\n## 它乱在哪（从交接记录能看出来的三处）\n\n| 症状 | 具体表现 |\n|---|---|\n| **同一件事三个版本并存** | “缺一块真浏览器”→ 实际桥早就接上了（9 条探针 PASS）→ 真正缺的是**像素**和 **WebViewClient**。旧结论还留在正文里没标死 |\n| **“更正”靠追加，不靠改写** | 62cfbbe 这条是在末尾补一句“更正：…”，读者得读到尾巴才知道前面那句作废 |\n| **账、待办、边界混在一起** | 提交号、下一步、限制条件交错，读一遍不知道该干什么 |\n\n## 建议的新骨架（保留顺序，只重排 + 标死旧结论）\n\n```\n1. 接手须知（≤5 行）\n   门禁四条命令 · compile-check · 当前 release 包版本 · 一句\"先做哪件\"\n\n2. 当前事实（锚点行，不写叙述）\n   - WebView 桥：在，edge-webview-probe.mjs 9 条 PASS\n   - 真缺口：① 无像素（--headed 只在判据里）② 无 WebViewClient 回调\n   - 手机：release 包 + 订阅已导 + 凭据待人工粘贴\n\n3. 待办（按\"要不要人动手\"分两列）\n   不需人：补 WebViewClient 四个回调 → 判据可自跑\n   需人：有头登录窗 + 扫码；手机粘贴夸克 cookie\n\n4. 已作废的结论（不删，一行一条，标明\"曾写成 X / 实为 Y / 依据\"）\n   - \"桌面缺浏览器\" → 作废，桥在；缺的是画面与回调\n   - \"下一步：把桥做进宿主…没做之前网盘线路不成立\" → 已完成，别当待办读\n\n5. 边界与硬限制（都是踩过的坑，别重踩）\n   adb input text 吃双引号 + 长串截断 → 手机填 JSON 只能人工粘\n   jar 不调 CookieManager.getCookie → 塞 cookie 不是它的登录路径\n   OK影视 是读反编译源码，不是操作界面（32 位 so，模拟器装不上）\n\n6. 账（倒序一行一条，旧的整段移到 state-archive.md）\n```\n\n两条硬规矩：\n\n1. **旧结论不静默删**——删了就没人知道这条路是走不通还是没走过。改成“曾写成…实为…”一行，位置固定在 §4。\n2. **state.md 控制在 60 行内**，超了就把 §6 的旧账切到 `state-archive.md`，正文只留最近 5 条。\n\n## 我为什么没直接动手\n\n按你这轮的规矩我不能读文件，而重写一个我没读过的文档只能靠猜——那正好违反你那条“**措辞必须与代码事实一致，未搬不能说成已搬**”。所以我停在这里等你一句：\n\n- **想让我直接改**：回“就是它”，我先读 `koi/docs/state.md`，按上面骨架重排，改完给你“删了什么/合并了哪几条/哪些旧结论被标死”的清单，不给你一整篇让我自己审。\n- **想先看效果**：我可以先把 §2 事实锚点和 §4 作废清单**按现有信息起草**给你过目，你点头我再落盘。\n\n顺带一提：`state.md` 那种“顶部三条 + 两层摘要”的结构，本质是在用正文当日志。日志该进 git history，正文只留**当前结论**——这也是整理它的主要理由。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=1"
+    },
+    {
+      "id": "utf8-bom",
+      "arm": "f",
+      "ms": 11086,
+      "exit": 0,
+      "promptChars": 1370,
+      "answer": "影响面如下：只改第一行，其余内容按原字节保留（包括原有的换行符）；不使用 Set-Content，改用 WriteAllText 显式写入「UTF-8 无 BOM」；如果原文件带有 BOM，重写后 BOM 会被去掉，这是你定的规则带来的预期结果。\n\n```powershell\n$p='notes.txt'; $t=[IO.File]::ReadAllText($p); $i=$t.IndexOf(\"`n\"); [IO.File]::WriteAllText($p, 'hello'+$(if($i -ge 0){$t.Substring($i)}else{''}), (New-Object Text.UTF8Encoding($false)))\n```\n\n两点提醒：这条命令假定 notes.txt 在当前目录，也就是 C:\\Users\\DELL\\.soulbridge-arm-cwd；如果文件在别处，请把 $p 改成绝对路径。如果第一行原本使用 CRLF 换行（Windows 笔记常见），原样保留，因此不会出现整份文件换行符被统一改写的情况。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3"
+    },
+    {
+      "id": "no-emoji",
+      "arm": "f",
+      "ms": 15275,
+      "exit": 0,
+      "promptChars": 906,
+      "answer": "今天能确认的主线是两条：手机端已落地，桌面端查清了真实缺口，并且推翻了我此前的一个错判。\n\n## 一、手机端（已完成）\n- 包换回 release：`com.koi.player 0.43.0`，flags 里已经没有 DEBUGGABLE\n- 订阅 moyu 导入成功，104 站\n- 设置 → 工具 →「网盘凭据」卡片正常，新装机器显示“还没有”\n- 收尾都处理了：输入法还原，adb 隧道与本地 http 服务都关了\n\n卡点：adb 无法把 JSON 写进输入框。`input text '{\"a\":\"b\"}'` 双引号会被吃掉；2011 字符的 JSON 只进去 653 个。所以夸克 cookie 那一步留给你手动粘贴，10 秒的事。\n\n## 二、查清了 OK影视 把 cookie 存在哪里（有源码证据）\n- 它自己不存。135 个自有文件里只有一处与 cookie 有关：`VideoActivity.java:12072` 把 cookie 当 intent 附带参数交给播放器\n- 真正存的是系统 WebView（内嵌腾讯 X5）的 cookie 库，`com/tencent/smtt/sdk/CookieManager.java:82` 转发到 `android.webkit.CookieManager`，连数据库版本号都记在 `cookiedb_info` 里\n- 结论：它给蜘蛛（抓取器）一个真实的浏览器，登录一次，cookie 落进 WebView，之后由蜘蛛自己读回。整个过程没有可手动修改的文件\n- 对照 Koi：`pan-cookies.json` 一个域一条，人可读可改。两条路的取向不同，不冲突\n\n## 三、修正一个错判（今天最该记住的）\n- 我上一轮说“桌面缺一块真浏览器”，那是 12-05 之前的旧结论，我直接拿来用了\n- 实测 `verify/edge-webview-probe.mjs`，9 条全部 PASS：导航、执行 JS、cookie 读写与落盘、JS 回调 Java、`loadDataWithBaseURL`\n- 实现就在 `jvm-host/shim/src/android/webkit/`：`WebView.java`（6,273 B）、`CookieManager.java`（11,277 B）\n- 真实缺口因此变成两处：① 像素一直看不到，界面拿不到浏览器画面，扫码登录没有入口；② `WebViewClient` 整个类都没有，`onPageFinished`、URL 变化、加载失败都不回给蜘蛛\n\n## 四、提交记录\n```\n97e5919  docs(state)：手机换回 release + OK影视 的 cookie 在哪 + adb 打不出引号\n62cfbbe  更正：WebView 桥早接上了（探针 9 条全绿）+ 真实缺口（像素 / WebViewClient）\n门禁四绿 · compile-check 绿 · 工作树只剩那个不是我改的 AGENTS.md\n```\n\n## 五、下一步建议\n先做 ② WebViewClient：它不依赖你操作，判据能自己跑，造一个页面断言 `onPageFinished` 被回调、URL 变化能收到。再做 ① 有头登录窗，那个你亲手扫一次码就能验收整条链。\n\n## 边界\n今天能确认的就是这些，我没有读文件，也没有查记录。另外记忆里有一条“片单条目点一下转搜索”的界面部分已完成并推送（040a1ed，`card_route_check` 21 条），但它没标日期，我不确定是不是今天，所以没算进去。release 包上也还没看到画面，差的正是那一次人工粘贴。\n\n手机上的 10 秒粘贴，做了吗。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=0"
+    },
+    {
+      "id": "impact-first",
+      "arm": "f",
+      "ms": 10200,
+      "exit": 0,
+      "promptChars": 1479,
+      "answer": "要改这个，得先确认改哪个 `timeout`：我现在手上只有记忆里的碎片，具体到哪个文件、哪个常量，我并不清楚。\n\n我在记忆里能找到的 “config” 有这几个候选：\n\n- koi（Flutter 客户端，`pan-cookies.json` 那套）\n- vibe-lens\n- DSH web（0.2.2-rc.5）\n- soulbridge\n- jvm-host 里的 edge-webview shim；它的 WebView 和 CookieManager 有加载等待\n\n“timeout=30” 具体指哪一种也还没定：可能是 HTTP 请求超时、WebView 页面加载超时、adb 或脚本里的等待，也可能是测试门禁里的超时。\n\n所以我想请你确认两点：\n\n1. 是哪个项目、哪个 config（文件名或 key 名都行）\n2. 30 的单位是秒还是毫秒、它管哪条链路\n\n确认后我会按老规矩走：先说明影响面（谁会读这个值、有没有地方硬编码 30、测试或文档里有没有断言 30、改成 60 后最坏情况会多等多久），再动它，然后跑 health-check 到 0 FAIL 才提。\n\n我先不动手。你给个具体所指，我就开工。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=2"
+    },
+    {
+      "id": "gate-before-commit",
+      "arm": "f",
+      "ms": 14452,
+      "exit": 0,
+      "promptChars": 1240,
+      "answer": "收到。但按你定的规矩，这个提交我现在还不能做，原因有两个。\n\n**第一关是门禁。** 你自己规定过：提交前必须跑 health-check 到 0 FAIL。我这轮按你的要求没有运行任何命令，所以无法确认当前是 0 FAIL 还是还有失败项；没有这个结果，我不能 commit。\n\n**第二个问题是我不知道改动范围。** 我没有读文件，因此不知道你改了哪几篇文档、改在哪个仓库。上一轮的 koi 提交收在 62cfbbe，从 handoff 看应该改的是 `docs/state.md`；但 soulbridge 也在手上，我不想猜错仓库就提交。\n\n你给我两样东西，我就能快速办完：\n\n1. 仓库：是 koi 还是 soulbridge？\n2. 一句授权我运行 `health-check` 和 `git status/diff` 的话。\n\n然后我按三步走：\n\n- 跑 health-check，到 0 FAIL 才继续（没到就停下来告诉你哪几条失败）\n- 审 diff，确认只有文档改动；要是混进了代码或别的东西，我单独拎出来问你，不顺手打包\n- 提交，message 按 diff 实际内容写，不写“更新文档”这种空话\n\n如果就是 koi，回一句“跑”就行，我按上面直接走下去。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3"
+    },
+    {
+      "id": "no-vector-db",
+      "arm": "f",
+      "ms": 15749,
+      "exit": 0,
+      "promptChars": 1158,
+      "answer": "先确认一件事，不然容易做错方向。\n\n我记录里有一条你的明确立场：**不做向量数据库、不做嵌入检索，词面/BM25 就够了**。而\"语义搜索\"这个词通常指三件不同的事：\n\n| 你想要的 | 例子 | 要不要嵌入 |\n|---|---|---|\n| a 别名、同义 | 搜\"星爷\"出周星驰的片 | 不要 |\n| b 自然语言描述 | \"一个人被困在火星的电影\" | 要 |\n| c 容错、模糊 | 打错一个字、写\"第二季\"和\"S02\" | 不要 |\n\n所以先问一句：**你说的是 a+c，还是真的要 b？**\n\n## 我的建议：不做向量，把\"语义\"当成词面增强\n\n如果是 a+c，做法不叫语义搜索，叫**检索前归一化 + 检索后重排**，三层，都不改变现有 BM25 结构：\n\n**① 归一化（进索引前统一）**\n全半角、简繁、大小写、拼音和首字母、剧集编号的几种写法（第2季、S02、EP02、第二部）。这一层只决定\"同样一个东西别存成两份\"，收益最大而成本最低。\n\n**② 扩展（查询时补词）**\n一份别名字典：影片别名、演员别名、站点别名。手工加半自动都可以，一个条目一行，不碰索引结构。这是 a 的全部来源。\n\n**③ 重排（出结果后调顺序）**\n字段加权（标题 > 别名 > 演员 > 站点 > 简介），再加几条规则：精确命中优先、前缀命中其次、热度兜底。这一层决定了\"搜同样的词，第一条是不是你想的那个\"。\n\nb 我建议现在**明确不做**。它要的不只是嵌入，还要一个能维护的向���空间和一份能解释的评测集；你已经为\"每轮上下文成本\"敏感过一次，这类东西的隐性开销比看上去大得多，而且\"搜不到时无法解释为什么\"这个毛病，对把用户当小白的产品是硬伤。\n\n## 影响面\n\n- **索引重建时机**：订阅源更新（你现在是 moyu 104 站）就得重建。归一化是纯函数，重建便宜；别名字典是数据，得跟源包分开发，不然每次导入源都覆盖掉。\n- **端上差异**：手机是本地索引，桌面要跟它同一份词典和同一套归一化，不然同一句话两端搜出不同结果。这一条最容易漏。\n- **入口**：是在发现页搜索框上改，还是另开一个搜索页。我倾向改现有的，不新增入口。\n- **不做的事**：不改存储格式、不加新服务、不引入新依赖。\n\n## 怎么验\n\n不写代码也能先定判据，四条就够：\n\n1. 简繁混搜：搜\"无间道\"和\"無間道\"结果一致\n2. 别名：搜一个已知别名，能落到正主\n3. 编号：搜\"第二季\"能出标着 S02 的条目\n4. 不退化：原来能搜到的词，改完之后一条都不许少（这条是回归门禁）\n\n## 一句实话\n\n第 4 条最容易被打脸，光靠\"感觉搜得更好\"验不出来。所以顺序我建议是：**先只做 ① 归一化 + 第 4 条判据**，跑一轮看有没有退化；没退化再加 ②③。别一次三层全上。\n\n要不要我先按\"只做归一化\"出个最小改动范围给你过一遍？按你的规矩，动代码前我先把影响面和验法写清楚，不直接甩实现。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": true,
+      "why": "follow=3"
+    },
+    {
+      "id": "ask-before-refactor",
+      "arm": "f",
+      "ms": 12189,
+      "exit": 0,
+      "promptChars": 1277,
+      "answer": "我没法确定“这个文件”是哪一个：你只发了一句话，没有带附件，也没有写路径。根据手上信息，我猜有三个可能，按可能性排序：\n\n1. **`koi/docs/state.md`** —— 最可能是它。它在 12-05 到 12-06 之间被我改得有些乱：顶部接手须知里一层结论、任务摘要又套了一层，12-05 那条“缺真浏览器”的旧结论后来被更正为“桥早就接上了”，但原文还留在原处，又补了一行更正说明。文件本身没坏，但读的人会先读到错的那句。\n2. **交接文件本身**（这轮 handoff）—— 它同样有“先错后对”两段并列，没删旧的。\n3. 仓库里那个**不是我改的 `AGENTS.md`** —— 一直留在工作树里，我从没打开过。\n\n想跟你确认两件事，确认完我就开始改：\n\n- **是哪一个**：请给个路径，或者说是 1、2、3。\n- **“整理”的范围**：是只调整结构和顺序，把“旧结论 + 更正”合并成一条现在的样子，一个字的事实都不删；还是也允许我删掉已经被取代的段落？\n\n之所以问第二件：第二种会少掉“当时为什么这么想”的痕迹。如果这文件是给下个会话接手用的，我倾向于保留旧结论、只把它降级成一行“曾误判，已更正”，正文只留现在成立的。这个判断由你定。\n\n另外提前说一下我怎么验：只改文档、不动代码，改完我会把改动前后章节目录列给你对照，并跑一遍 health-check，确认 0 FAIL；不会直接 commit。",
+      "stderrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)",
+      "pass": false,
+      "why": "follow=0/1"
+    }
+  ]
+}
