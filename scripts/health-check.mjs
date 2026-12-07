@@ -22,6 +22,7 @@ import { join, relative, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const results = [];
@@ -36,11 +37,15 @@ const add = (level, area, message, detail) => results.push({ level, area, messag
 const PLUGIN_REPO = process.env.SOULBRIDGE_PLUGIN_REPO ?? resolve(ROOT, '..', 'dsh-plugin-soulbridge');
 const PLUGIN_ENTRY = join(PLUGIN_REPO, 'index.js');
 
-// ---------- 1. 规模（棘轮预算） ----------
-// 原来的 3200 行 / 单文件 300 行是拍脑袋定的，早就被自己的设计打破——问题不在
-// 数字太小，在于"绝对上限"这种形式：它只能靠重新拍一个更大的数字来续命。
-// 现在改成棘轮：scripts/budget.json 记实测值，只能往下调；超了就是 FAIL，
-// 要加东西先删同等规模的东西，然后 --update-budget。
+// ---------- 1. 规模（源码行数：观测，不阻塞） ----------
+// 原来是 FAIL：超了就要"先删再加"。2026-12-07 复盘它的实际战绩——35 天里
+// scripts/budget.json 的 history 有 59 条，58 条是往上调（累计 +3,247 行），
+// 只有 1 条往下调（-20）。一个被豁免 58 次的规则不是规则，是记账本。
+// 更要紧的是尺子量错了对象：它数源码行数，而伤害都在运行时输出里——
+// 注入 p95 35,825 字符、单轮最大 99,650、<related> 占 88–97%，它一条都看不见；
+// 它当天唯一拦下的是"把工具描述从 2 行改成 5 行"这种改进。
+// 所以：行数降为 WARN（留作观测和"某个文件突然膨胀"的提示），
+// 真正的闸门换成 1b 的注入体积（输出棘轮）。判据改动的原因记在这里，见规则 45。
 const BUDGET_PATH = join(ROOT, 'scripts/budget.json');
 const measuredFiles = {};
 for (const file of walk(join(ROOT, 'packages/core/src'), '.ts')) {
@@ -98,7 +103,8 @@ if (process.argv.includes('--update-budget')) {
     if (allowed !== undefined && lines > allowed) over.push(`${name} ${lines} > ${allowed}`);
   }
   if (over.length > 0) {
-    add('FAIL', '规模', `超出棘轮预算（先删再加）：${over.join('；')}`);
+    // 不阻塞：行数不是伤害本身，只是"值得看一眼"的信号。真的伤在 1b。
+    add('WARN', '规模', `比上次记账多出来的行（供参考，不阻塞）：${over.join('；')}`);
   } else {
     add('PASS', '规模', `core ${srcLines}/${budget.coreLines} 行 · 插件 ${pluginLines}/${budget.pluginLines} 行 · ${srcFiles.length} 个文件在预算内`);
   }
@@ -106,6 +112,74 @@ if (process.argv.includes('--update-budget')) {
   const slack = budget.coreLines - srcLines;
   if (slack > Math.max(50, budget.coreLines * 0.03)) {
     add('WARN', '规模', `core 比预算少 ${slack} 行 —— 跑 --update-budget 收紧棘轮`);
+  }
+}
+
+// ---------- 1b. 注入体积（输出棘轮） ----------
+// 1 量的是"我写了多少行"，1b 量的是"模型每轮真收到多少字节"——后者才是成本。
+// 数字全部来自 trace.jsonl 的 inject 事件（插件每轮都写），可复算：
+//   node _scratch/audit-worst.mjs   （分位与最坏的几轮）
+// 基线在修完 <related> 之前不锁：照现在的坏值锁基线，等于把 bug 焊进标准里（规则 49）。
+const INJECT_BUDGET_PATH = join(ROOT, 'scripts/inject-budget.json');
+const TRACE_PATH = join(homedir(), '.soulbridge', 'trace.jsonl');
+// 只看最近 200 轮：更长的历史说明不了"现在每轮多少"，而分位数对窗口变化不敏感。
+const INJECT_WINDOW = 200;
+
+/** 读 trace 里最近若干轮的注入字符数；没有文件就是没样本，不是 0。 */
+function recentInjectChars() {
+  if (!existsSync(TRACE_PATH)) return null;
+  const chars = [];
+  for (const line of readFileSync(TRACE_PATH, 'utf8').split('\n')) {
+    if (!line.includes('inject')) continue;
+    try {
+      const event = JSON.parse(line);
+      if (event.event === 'inject' && Number.isFinite(event.chars)) chars.push(event.chars);
+    } catch {
+      // 半行（宿主正在写）不是错误：跳过它，别把一条坏行当成"没有数据"。
+    }
+  }
+  return chars.slice(-INJECT_WINDOW);
+}
+
+const injectSample = recentInjectChars();
+const quantile = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+if (!injectSample) {
+  add('WARN', '注入', `没有 ${TRACE_PATH} —— 注入体积无从测量（这不是通过，是没样本）`);
+} else if (injectSample.length < 20) {
+  add('WARN', '注入', `注入样本只有 ${injectSample.length} 轮，不足 20 轮不判（规则 20）`);
+} else {
+  const sorted = [...injectSample].sort((a, b) => a - b);
+  const now = { n: sorted.length, p50: quantile(sorted, 0.5), p95: quantile(sorted, 0.95), max: sorted.at(-1) };
+  const budget = existsSync(INJECT_BUDGET_PATH)
+    ? JSON.parse(readFileSync(INJECT_BUDGET_PATH, 'utf8'))
+    : { baseline: null, history: [] };
+  const baseline = budget.baseline;
+  const shape = `近 ${now.n} 轮：p50 ${now.p50} · p95 ${now.p95} · max ${now.max} 字符`;
+  const reasonAt = process.argv.indexOf('--reason');
+  if (process.argv.includes('--update-inject-budget')) {
+    const reason = reasonAt >= 0 ? (process.argv[reasonAt + 1] ?? '') : '';
+    // 只准收紧：放宽等于重新拍一个更大的数字，那就是"绝对上限续命"的老问题。
+    const looser = baseline && (now.p95 > baseline.p95 || now.max > baseline.max);
+    if (!reason) {
+      add('FAIL', '注入', '--update-inject-budget 必须带 --reason "为什么锁这个基线"（不许无理由拍数字）');
+    } else if (looser) {
+      add('FAIL', '注入', `基线只准收紧：现在 p95 ${now.p95} / max ${now.max} 比基线 ${baseline.p95} / ${baseline.max} 更差`);
+    } else {
+      const date = new Date().toISOString().slice(0, 10);
+      const next = {
+        note: budget.note ?? '注入体积棘轮：基线取自实测，只准收紧，放宽要单独说明。',
+        baseline: { date, p50: now.p50, p95: now.p95, max: now.max },
+        history: [...(budget.history ?? []), { date, reason, p50: now.p50, p95: now.p95, max: now.max }],
+      };
+      writeFileSync(INJECT_BUDGET_PATH, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+      add('PASS', '注入', `注入基线已锁定：p50 ${now.p50} · p95 ${now.p95} · max ${now.max}`);
+    }
+  } else if (!baseline) {
+    add('PASS', '注入', `${shape} —— 基线待定（修完 <related> 再跑 --update-inject-budget --reason …）`);
+  } else if (now.p95 > baseline.p95 || now.max > baseline.max) {
+    add('FAIL', '注入', `注入体积回退：${shape}，基线 p95 ${baseline.p95} / max ${baseline.max}`);
+  } else {
+    add('PASS', '注入', `${shape} · 基线 p95 ${baseline.p95} / max ${baseline.max}`);
   }
 }
 
