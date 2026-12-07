@@ -31,6 +31,8 @@
 | 新会话从哪开始 | [state.md](state.md)（唯一现状态文档） |
 | **接手 2026-12-07 的"停下来重推"审查** | [review/README.md](review/README.md)（设计审查协议：盲审、三问、四个判定词、产出格式） |
 | **那次审查的判决**（命题留 / 机制层重做 / v0 与第一个实验） | [review/2026-12-07-verdict.md](review/2026-12-07-verdict.md) |
+| 四臂问答实验（A/B/C/D/D′，12 题） | [review/p1-four-arm.md](review/p1-four-arm.md) |
+| **行为实验**（常驻 vs 选择 vs 检索，9 场景——v0 形状的依据） | [review/p1-behavior.md](review/p1-behavior.md) |
 | state.md 里超过一周的旧条目去哪了 | [state-archive/](state-archive/)（归档不删除，规则见「维护规则」4） |
 | 一个词到底什么意思、它的声明在哪 | [glossary.md](glossary.md)（改 `config/` 值域前必读） |
 | 现在欠着什么、下一步该先还哪笔 | [debt.md](debt.md)（做决定前先看） |

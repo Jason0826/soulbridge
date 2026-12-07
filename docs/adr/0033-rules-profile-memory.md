@@ -4,6 +4,12 @@
 - 日期：2026-11-02
 - 关联：[ADR 0032](0032-two-layers-of-memory.md)（世界/人物两层）、[0018](../briefs/0018-behaviour-influence.md)（行为影响）、[ADR 0031](0031-model-dependency-acceptance.md)
 
+> **2026-12-08 判决注**：盲审把"三层记忆结构"判为 **必须改**——理由是它不是三种存储，
+> 而是 `facts.role` 上的三个标签 + 三个选择器；另有一层（情绪）在数据上已失效。
+> 见 [review/2026-12-07-verdict.md §4①](../review/2026-12-07-verdict.md)。
+> 行为实验给出的替代形状是「常驻 K 条偏好 + 选择 5–8 条」（[p1-behavior.md](../review/p1-behavior.md)）。
+> 本 ADR 保留为历史决定，**不再作为新实现的依据**。
+
 > **2026-11-07 修订注（0018 §九 3 第二刀 A）**：分类不止决定「去哪一层」，也决定「能不能用」。
 > 写入侧：`role=lesson` 一律 `candidate`（`角色=lesson` 与 `原则候选=是` 是同一条决定的两说法，
 > 以前只有后者进候选队列，前者落 `active` 被当资料注入、永不被分类）；分类侧：`markRule`/`markProfile`
