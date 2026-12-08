@@ -21,6 +21,8 @@ README/roadmap/stages/debt/mvp/thesis 同步；以下历史条目未改。**12-0
 当前           core.anchors() + 插件单通道（常驻/handoff/预算执法/采样器）已落地；
                 插件 181/181、core 352/352；已装 web profile（plugin 0.0.141 / core 0.0.130，本机 tarball），
                 **已于 2026-12-08 09:51 重启**，宿主已装载 plugin 0.0.143 / core 0.0.130；v0-check exit 0。
+                **发布通道已恢复**：core 0.0.130 / plugin 0.0.143 已上 npm（tag → GitHub Actions OIDC），
+                web/headless 已改回 registry 版本（不再用本机 tarball）；
                 已用 headless + 真库副本验证整条注入：chars=585、8 条锚点、dropped=7、只有 memories+handoff；
                 读数用 `node scripts/v0-check.mjs`（重启后跑：字符分位/ids/旧块泄漏，出口 2000/4000）。
 现在在做什么   2026-12-07 21:56–22:10 完成了盲审，判决在 docs/review/2026-12-07-verdict.md。
@@ -65,7 +67,7 @@ time-window/related/proactive（`buildRelatedContext` 保留但不接线）；
 C1/C3 从用户消息自动落样（`samples.jsonl`）、C2 留最后 200 份注入原文（`c2-blocks.jsonl`）。
 **④ 判据**——插件 181/181（新增 8 条：行格式/预算顺序/整行裁剪/handoff 上限/样本分类）；
 core 352/352（新增 3 条）；预算顺序变异已证会红。
-**⑤ 验证**——headless + 真库副本跑 3 次：`prestep: inject chars=585 ids=[8 条锚点] handoff=yes dropped=7`，注入内容只有 `<memories>`（8 条锚点）与 `<handoff>`，旧块 0；三次完全一致（确定性）。`scripts/v0-check.mjs` 是上线后的第一周读数（字符 p50/p95、ids、dropped、旧块泄漏）。**⑥ 边界**——npm 发布被 staging token 挡住（E_STAGE_REQUIRED），web/headless 装的是本机 tarball；web profile 尚未重启，跑着的宿主仍是 0.0.138（v0-check 会报"不是 v0，需重启"）。
+**⑤ 验证**——headless + 真库副本跑 3 次：`prestep: inject chars=585 ids=[8 条锚点] handoff=yes dropped=7`，注入内容只有 `<memories>`（8 条锚点）与 `<handoff>`，旧块 0；三次完全一致（确定性）。`scripts/v0-check.mjs` 是上线后的第一周读数（字符 p50/p95、ids、dropped、旧块泄漏）。**⑥ 发布**——本地 `npm publish` 用的是 staging-only token（E_STAGE_REQUIRED），不是发布通道；正确通道是 tag → GitHub Actions（OIDC）。插件 CI 失败有两层：先是因为 core 0.0.130 未发布，后是 package-lock 还停在 0.0.124（`npm ci` 的 spec 不一致）。处置：tag core v0.0.130 发布 → 刷新插件 lock → CI 绿 → tag plugin v0.0.143 发布；现在 npm 上 latest 分别是 0.0.130 / 0.0.143，profile 已改回 registry 版本。**边界**：web profile 尚未重启，跑着的宿主仍是 0.0.138（v0-check 会报"不是 v0，需重启"）。
 **2026-12-07 16:50 注入累积：每轮注入都在历史里躺着，5.5 倍于对话本身（修法 + 判据）**：**① 由来**——用户问"是不是每轮 dsh 都会注入一遍"。查下去不只是"重复"，是**累积**。**② 机制**——插件在 `agent/pre-step` 里把上下文拼成一条 `role:'user'` 的消息追加进 `messages`（`index.js` 的 `createPreStepHandler`）：`{ id: `memctx_${turn}`, role:'user', content:[{type:'text',text:block}], source:{kind:'memory-context'} }`。DSH 不认识 `source.kind`（全安装目录 grep `memory-context` 零命中），照常存入会话历史，于是 N 轮会话里有 N 份注入。**③ 量化（只读，可复算）**——最长会话 79 轮：对话本身（用户+助手）**149,669 字符**，累计注入 **820,690 字符 = 5.5 倍**；上下文 21,008 → **532,425 token**（25 倍），末轮缓存命中 100%（说明这些内容一直躺在窗口里）。`scripts/inject-growth.mjs` 三跑复现：上下文 20,914 → 73,231，注入折算占增长的 55%。**④ 拆构成（关键是打掉"画像是大头"的猜测）**——单轮注入 16,390 字符：`<related>` **11,469（77%）**· `<catalog>` 985（6%）· `<memories>` 270（2%）· 其余为规则/锚点。`<related>` 的 5 条是 **turn_pairs 里最长的那些回复**（2163/2007/1853/1678/1607），因为相关性高的恰好是长对话。**画像只占 2%**——先改画像位置（搬进 system prompt）实测几乎无收益，已撤回这条思路。**⑤ 修法（插件仓 `index.js`）**——`digestReply(text, 180)`：助手侧按**整句累加**到一个预算，不在句中间切（规则 17）；单句超预算时保留那一句，绝不吐空摘要。**为什么不单取首句**：实测最常见的首句是「推。」「看完了。」（2–4 字符），丢掉整条记忆。`turn_pairs` 里的原文一个字没动，只有注入的那份被压。**⑥ 实测（同一批问题三次）**——`<related>` **11,469 → 909–955 字符（降 92%）**，第 3 轮上下文 **109,851 → 34,944 token（降 68%）**；只取首句那版是 239–348 字符但信息不足，故弃。**⑦ 判据**——`test/reply-digest.test.mjs` 7 条：短回复原样 / 空即空 / 长回复被压到预算 / **切点落在句子边界** / 单句超预算保留整句 / 前两句能装下就保留 / **实测回归**（5 条 2163-class 回复压完 < 总量 1/10）。**变异已证**：把 `digestReply` 改成恒等函数 → 「a long reply is cut down to the budget」与「the measured regression」两条当场红。插件仓 **167/167** 过。**⑧ 边界（必须说清）**——改动在 `dsh-plugin-soulbridge`，**profile 装的是 npm 副本（0.0.137），不发版 + 重装就不生效**；验证时是临时改 headless 副本（先断 pnpm hard link 避免污染 global store，备份 `_scratch/inject-growth/index.js.orig`，验完已还原）。代价：跨会话"上次聊了什么"的细节变少，只留前几句；同一会话内的完整对话不受影响（那本来就在历史里）。**⑨ 顺带记一条事故**——我先用 PowerShell 字符串替换改那个副本，模板字符串被转义毒化 + 写入 BOM，`node --check` 当场报错；改用 edit 工具后正常。规则 23「不用字符串替换改代码」再次被自己验证。
 
 **2026-12-07 16:10 thesis P1 的尺子接上了：ON/OFF 两臂真实对照（6 case，lift 50pp，方向性）**：**① 由来**——用户问"是不是偏离了北极星"。查 `thesis.md`：第 4 行"任何功能、任何机制，都要回答它服务于这个命题吗"，第 39 行"**P1 是生死线**"（人格型记忆的收益不随上下文窗口增大而消失），而 `ADR 0010` 把对照实验推到 P3，**40 天里一次没跑**；`MVP1` 至今写着"机制完成，验收未做"。同期 `quality.mjs` 四条读数（结论支持率 20%、C6a 1.26、事实密度 3.86、C2 40%）全在说"存得多、用得少"。**② 做法**——`scripts/p1-eval.mjs`：两臂只差一个变量 `SOULBRIDGE_HOME`（ON = 源库 `VACUUM INTO` 一致快照，OFF = 空目录），其余全同（同一 `headless` profile、同一模型、同一 case 集、工作目录刻意设为评测目录，防 OFF 臂读仓库文档偷答案）。执行器是 `dsh --profile headless`（真实 agent，非模拟）。**每个 case 前重置该臂**——一次会话会写进新事实，不重置则第二个 case 就变成"有记忆"（这是正确性前提，不是优化）。**③ 实测（6 case × 2 臂 = 12 次真实调用，约 90 秒）**——`phone-model` ON hit / OFF honest-miss；`why-no-new-session` hit / honest-miss；`homepod-ip` hit / honest-miss；`read-code` honest-miss / miss；`studyontv-target` honest-miss / honest-miss；`control-arith` hit / hit。**ON 4/6 · OFF 1/6 · lift 50pp**；对照题两臂都对，说明 OFF 臂没坏。ON 臂的命中不是猜的：`why-no-new-session` 的答案直接引了原话（"我记得你原话是这么说的：用户不喜欢换会话…"），OFF 臂则明写"我的上下文里没有你的偏好记录"。**④ 两个附带发现（比结论更值钱）**——(a) `studyontv-target` **两臂都答不出**：这条在库里被召回 350 次，但不在当天注入的 8 条里，ON 臂也没去调 `soul_recall`。这是"按需召回这条路根本没走通"的直接证据（30 天里 `soul_recall`/`soul_detail` 只被调用 2 次）；(b) `read-code` 改一次措辞就从 hit 变 honest-miss——**注入的记忆能不能被用上，取决于问法**，这解释了 C2 为什么只有 40%。**⑤ 判据与变异**——`--check` 先红（无两臂结果）→ 有结果转绿；两个变异都实测红：拿掉 OFF 臂结果 → `✗ 没有 OFF 臂结果`；伪造 OFF 全中 → `✗ OFF 臂命中 6/6 ≥ ON 臂 4/6`。**第一版判据写错被抓出**：原条件要求"两臂都全中"才红，于是 OFF 6/6 而 ON 4/6 照样绿——已改成 `offHits >= onHits` 即红。**⑥ 边界（不许夸大）**——6 个 case 是**方向性**读数，不是 P1 的判决（规则 20：样本不够不判决）；thesis 要求的是四臂 × 8k/128k/1M 三档 × N=3，这里只做了单臂对照的第一档；且 `read-code`/`studyontv` 两题 ON 也没答出，lift 因此被低估。**⑦ 环境改动（可回滚）**——`~/.dsh/profiles/headless` 装了 `dsh-plugin-soulbridge@0.0.137`（备份 `package.json.bak-p1eval`），`dsh --profile headless` 因此具备 soul 能力；不改 web/desktop 两个在用 profile。**⑧ 不进日常门禁**——`--check` 需要 12 次真实模型调用，属规则 48 的"人工档"，按需跑。
@@ -251,7 +253,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 线索验收 | `scripts/abba-check.mjs --topic <词>` |
 | 队列文件 | `pending-extract / pending-classify / pending-profile / pending-threads.json`；段状态 `segment-state.json`（压缩标记 + seal ≤100，超限有日志） |
 
-<!-- BEGIN: tools (generated) sha256=49915e2a159f575646b025cf0e3c8f54dc0ad3ac2977e79a50dd7be1718ae6e6 -->
+<!-- BEGIN: tools (generated) sha256=65ad8b842475e994aae7e658776ef940d1e3c2f71cace3a92aba78d73328c0d0 -->
 ## 工具清单（自动生成）
 
 > 由 `tool/generate-tool-index.mjs` 生成，**别手改**。新增 / 修改 / 移动工具后，在工作区根 `E:\git-workspace\repos` 跑：
@@ -329,7 +331,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 其他 | `scripts/book-llm.mjs` | 读书实验共用的模型访问：从 DSH 凭据取 key，环境变量可覆盖 | 维护 book-feed / book-qa / book-judge 的模型调用时 | — |
 | 其他 | `scripts/harness-db.mjs` | 实验库路径的唯一声明：解析 harness.db 并拒绝写生产库 | 给实验脚本接库路径时（被 book-feed / book-qa 引用） | — |
 
-### 共享工具（工作区根 `tool/`，20）
+### 共享工具（工作区根 `tool/`，22）
 
 > 共享工具在工作区根运行；相对本项目路径是 `../tool/`。
 
@@ -339,6 +341,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 门禁 | `../tool/loop.mjs` | 四段循环（shape/build/review/ship）的段位判定、出口校验与 grill 评审包 | 开工前定段；任何"做完了/可以交了"的自述之前；设计需要独立评审时 | `node tool/loop.mjs status` |
 | 验收 | `../tool/check-web-token.ps1` | Check restart-web's token helpers on a live host and log | When restart-web starts or stops publishing a token URL | `powershell -File tool/check-web-token.ps1` |
 | 探针 | `../tool/capture-window.ps1` | Capture a process main window to PNG | UI evidence capture on Windows | `powershell -File tool\capture-window.ps1 -OutFile x.png -ProcessName koi_ui` |
+| 探针 | `../tool/opencode-service-watch.ps1` | Record how the OpenCode background server exits, with exit code and precise time | When the OpenCode service must not disappear silently again | `powershell -File tool/opencode-service-watch.ps1` |
 | 部署 | `../tool/cutover-web-host.ps1` | One-shot cutover: orphan web host -> supervised host | When the web host still runs from a deleted or moved install | `powershell -File tool/cutover-web-host.ps1 -Port 3080` |
 | 部署 | `../tool/repoint-workspace.ps1` | Move one DSH Workspace record to its real folder | When a session opens the wrong folder for an existing project | `powershell -File tool/repoint-workspace.ps1 -OldPath <path>` |
 | 部署 | `../tool/rollback.ps1` | Undo a plugin install: junction, bundle entry, backup | When a plugin install broke the app and must be undone | `powershell -File tool/rollback.ps1` |
@@ -354,6 +357,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 运维 | `../tool/web-host.cmd` | Launch the bundled dsh web host on the fixed port | Started by the supervisor; never run by hand | `tool/web-host.cmd` |
 | 运维 | `../tool/web-host-heartbeat.ps1` | Start the host task again when nothing listens on the port | As the 5-minute scheduled task of last resort | `powershell -File tool/web-host-heartbeat.ps1` |
 | 运维 | `../tool/web-host-supervisor.ps1` | Keep exactly one dsh web alive and republish its token URL | The DshWebHost task action, so the host survives a crash | `powershell -File tool/web-host-supervisor.ps1 -Port 3080` |
+| 运维 | `../tool/opencode-service-heartbeat.ps1` | Restart the OpenCode background service when its port stops answering | As the 5-minute scheduled task that keeps remote OpenCode access alive | `powershell -File tool/opencode-service-heartbeat.ps1` |
 | 历史 | `../tool/test-watchdog.ps1` | Kill the host once, time how fast the supervisor recovers | After changing the supervisor, to prove recovery really works | `powershell -File tool/test-watchdog.ps1` |
 <!-- END: tools -->
 
