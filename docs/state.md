@@ -253,7 +253,7 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 线索验收 | `scripts/abba-check.mjs --topic <词>` |
 | 队列文件 | `pending-extract / pending-classify / pending-profile / pending-threads.json`；段状态 `segment-state.json`（压缩标记 + seal ≤100，超限有日志） |
 
-<!-- BEGIN: tools (generated) sha256=65ad8b842475e994aae7e658776ef940d1e3c2f71cace3a92aba78d73328c0d0 -->
+<!-- BEGIN: tools (generated) sha256=3424490bfa7a2a2116d00d81379890ca3f63a4c874e5d7bc369e64cb11ad35ed -->
 ## 工具清单（自动生成）
 
 > 由 `tool/generate-tool-index.mjs` 生成，**别手改**。新增 / 修改 / 移动工具后，在工作区根 `E:\git-workspace\repos` 跑：
@@ -331,13 +331,14 @@ node scripts/billing.mjs --days 4    # 每天花了多少：金额/请求/三类
 | 其他 | `scripts/book-llm.mjs` | 读书实验共用的模型访问：从 DSH 凭据取 key，环境变量可覆盖 | 维护 book-feed / book-qa / book-judge 的模型调用时 | — |
 | 其他 | `scripts/harness-db.mjs` | 实验库路径的唯一声明：解析 harness.db 并拒绝写生产库 | 给实验脚本接库路径时（被 book-feed / book-qa 引用） | — |
 
-### 共享工具（工作区根 `tool/`，22）
+### 共享工具（工作区根 `tool/`，23）
 
 > 共享工具在工作区根运行；相对本项目路径是 `../tool/`。
 
 | 类别 | 工具 | 描述 | 何时用 | 命令 |
 |---|---|---|---|---|
 | 门禁 | `../tool/check-encodings.ps1` | Fail when a tracked text file starts with a UTF-8 BOM | Before commit, or after a Windows tool wrote files | `powershell -File tool\check-encodings.ps1 -Root <repo>` |
+| 门禁 | `../tool/release-precheck.mjs` | 发版前检查依赖版本在 registry 可解析、lock 与 package.json 一致、本包版本未发布 | 打 vX.Y.Z tag 之前（任一红都不许 tag） | `node tool/release-precheck.mjs --dir soulbridge` |
 | 门禁 | `../tool/loop.mjs` | 四段循环（shape/build/review/ship）的段位判定、出口校验与 grill 评审包 | 开工前定段；任何"做完了/可以交了"的自述之前；设计需要独立评审时 | `node tool/loop.mjs status` |
 | 验收 | `../tool/check-web-token.ps1` | Check restart-web's token helpers on a live host and log | When restart-web starts or stops publishing a token URL | `powershell -File tool/check-web-token.ps1` |
 | 探针 | `../tool/capture-window.ps1` | Capture a process main window to PNG | UI evidence capture on Windows | `powershell -File tool\capture-window.ps1 -OutFile x.png -ProcessName koi_ui` |
