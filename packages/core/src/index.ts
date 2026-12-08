@@ -1636,14 +1636,16 @@ export class Soul {
    */
   anchors(limit = 8): Fact[] {
     return this.store
-      .facts({ soulId: this.soulId, userId: this.userId, limit: 2000 })
-      .filter(
-        (fact) =>
-          isActive(fact) &&
-          (fact.slots ?? []).some(
-            (slot) => slot.slot === '锚点' && slot.value.kind === 'text' && slot.value.value === '是',
-          ),
-      )
+      // 槽位过滤必须在 SQL 里：锚点是 2026-11-03 的老行，按 created_at 取前 2000 条
+      // 根本轮不到它们（实测：2000 条里 0 条带锚点槽）。
+      .facts({
+        soulId: this.soulId,
+        userId: this.userId,
+        status: 'active',
+        slot: { slot: '锚点', value: '是' },
+        limit: 2000,
+      })
+      .filter((fact) => isActive(fact))
       .sort((a, b) => b.confidence - a.confidence || a.id.localeCompare(b.id))
       .slice(0, limit);
   }
