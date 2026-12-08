@@ -1627,6 +1627,28 @@ export class Soul {
   }
 
   /**
+   * 锚点：用户明确要求"记住"的事实（槽位 `锚点=是`）。
+   *
+   * 这是 v0 唯一的常驻通道（见 docs/review/2026-12-08-v0-design.md §2）。
+   * 排序是确定的：confidence 降序，同分按 id 升序——不声称"最好的 N 条"，
+   * 只保证同一份数据每次选出同一批（规则 44：结论可复算）。
+   * 已撤回的事实不进来（`isActive`），与 `context()` 的读法一致。
+   */
+  anchors(limit = 8): Fact[] {
+    return this.store
+      .facts({ soulId: this.soulId, userId: this.userId, limit: 2000 })
+      .filter(
+        (fact) =>
+          isActive(fact) &&
+          (fact.slots ?? []).some(
+            (slot) => slot.slot === '锚点' && slot.value.kind === 'text' && slot.value.value === '是',
+          ),
+      )
+      .sort((a, b) => b.confidence - a.confidence || a.id.localeCompare(b.id))
+      .slice(0, limit);
+  }
+
+  /**
    * The newest facts, newest first — the input batch for consolidation.
    *
    * Observations only: conclusions share the same table, and feeding a conclusion
