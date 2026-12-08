@@ -68,6 +68,23 @@ node scripts/quality.mjs --days 7
 脚本还会列出规则兜底的分布——`model-failed` 和"主动选择规则模式"是两种完全不同的问题，
 一个笼统的比率会把它们混在一起。
 
+### 第 0.7 步：打 tag 前跑一次发版检查（2026-12-08 加）
+
+```bash
+node ../tool/release-precheck.mjs --dir .          # core
+cd ../dsh-plugin-soulbridge && node ../tool/release-precheck.mjs --dir .   # 插件
+```
+
+它只查三件事，每件都对应一次真实事故：
+
+| 查什么 | 抓的是 |
+|---|---|
+| 每个 registry 依赖的 spec 能解析 | 插件要求 `soulbridge >=0.0.130` 而 core 还没发 → CI 在 Install 步红，tag 发了但没发布 |
+| package-lock 的根依赖与 package.json 逐项一致 | package.json 抬到 `>=0.0.130`、lock 还停在 `0.0.124` → `npm ci` 判不同步 |
+| 本包这个版本还没被发布过 | 重复 tag 会在 publish 步撞车 |
+
+**任一 ✗ 都不许 tag。** 顺序永远是：先发 core → 再抬插件依赖 → 刷新插件 lock → 再 tag 插件。
+
 ```bash
 # 1. 升版本（不动 git tag）
 npm version patch --no-git-tag-version
