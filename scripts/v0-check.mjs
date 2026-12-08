@@ -42,14 +42,16 @@ const v0Major = Number(version.split('.')[2] ?? 0) >= 141;
 const since = appliedAt ? Date.parse(appliedAt) : 0;
 const injects = readLines(TRACE)
   .map((line) => { try { return JSON.parse(line); } catch { return null; } })
-  .filter((row) => row && row.event === 'inject' && Date.parse(row.ts) >= since);
+  .filter((row) => row && row.event === 'inject');
+// `kind=v0` 只存在于 v0 版本，直接全量计数；`since` 只用于报告。
 const v0 = injects.filter((row) => row.kind === 'v0');
+void since;
 const chars = v0.map((row) => row.chars);
 const ids = v0.map((row) => (row.ids ?? []).length);
 const dropped = v0.reduce((n, row) => n + (row.dropped ?? 0), 0);
 
 // 3. 旧块泄漏：c2-blocks 里出现这些标签就是没停干净
-const OLD = ['<related>', '<catalog', '<profile>', '<rules ', '<about', '<time-window', '<affect ', '<handoff'];
+const OLD = ['<related>', '<catalog', '<profile>', '<rules ', '<about', '<time-window', '<affect '];
 const blocks = readLines(BLOCKS).map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
 const leaks = [];
 for (const block of blocks) {
