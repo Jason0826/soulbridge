@@ -20,7 +20,7 @@ README/roadmap/stages/debt/mvp/thesis 同步；以下历史条目未改。**12-0
 现在不是"接着做"，是"v0 已实现、待发布重装"。
 当前           core.anchors() + 插件单通道（常驻/handoff/预算执法/采样器）已落地；
                 插件 181/181、core 352/352；已装 web profile（plugin 0.0.141 / core 0.0.130，本机 tarball），
-                但 plugin_manager 报 restart-required（package-moved）——**需重启 DSH 才生效**。
+                **已于 2026-12-08 09:51 重启**，宿主已装载 plugin 0.0.143 / core 0.0.130；v0-check exit 0。
                 已用 headless + 真库副本验证整条注入：chars=585、8 条锚点、dropped=7、只有 memories+handoff；
                 读数用 `node scripts/v0-check.mjs`（重启后跑：字符分位/ids/旧块泄漏，出口 2000/4000）。
 现在在做什么   2026-12-07 21:56–22:10 完成了盲审，判决在 docs/review/2026-12-07-verdict.md。
